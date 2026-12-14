@@ -1,0 +1,36 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Environment & credentials (never commit secrets)
+.env
+.env.*
+!.env.example
+*credentials*.json
+*service-account*.json
+*.pem
+*.key
+
+# Generated media outputs & caches
+outputs/
+.cache/
+*.wav
+*.mp3
+*.mp4
+*.png
+*.jpg
+*.jpeg
+*.webp
+
+# Bundled Google Flow 4K desktop pack (track refs + base Vertex TTS audio, ignore local builds)
+!flow_4k_pack/varanasi/refs/*.png
+!flow_4k_pack/varanasi/cache/tts_*.wav
+!flow_4k_pack/varanasi/flow_clips/.gitkeep
+flow_4k_pack/**/tmp/
+flow_4k_pack/**/cache/*_atempo_*.wav
+flow_4k_pack/**/cache/align_*.json
+flow_4k_pack/**/cache/veo_*.mp4
+flow_4k_pack/**/cache/omni_*.mp4
+

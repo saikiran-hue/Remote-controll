@@ -1,0 +1,339 @@
+{
+  "title": "HoloSpectra — Digital Pandit (Synced 2-Minute Edition)",
+  "narrator": {
+    "model": "gemini-3.8-flash-lite-tts",
+    "voice": "Charon",
+    "language_code": "en-IN",
+    "style": "calm, warm, reverent documentary narrator"
+  },
+  "video": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 24,
+    "veo_model": "veo-3.1-lite-generate-001",
+    "omni_model": "gemini-omni-1.2-flash",
+    "ambient_pad_db": -29
+  },
+  "scenes": [
+    {
+      "id": "s01_intro",
+      "type": "card",
+      "duration": 3.0,
+      "slide": {
+        "layout": "hero_title",
+        "eyebrow": "HOLOSPECTRA · DIGITAL PANDIT",
+        "title": "Faith *remembers.*"
+      }
+    },
+    {
+      "id": "s02_act1_queue",
+      "type": "card_sequence",
+      "slide": {
+        "layout": "statement",
+        "badge": { "prefix": "ACT 01", "label": "THE TEMPLE RUSH" },
+        "title": "Thousands arrive *every morning.*",
+        "subtitle": "Each one carrying a *prayer that matters.*"
+      },
+      "cues": [
+        {
+          "reveal_subline": false,
+          "tts": "Every morning, thousands of devotees stand in line at the temple.",
+          "head_pad": 0.15,
+          "tail_pad": 0.20
+        },
+        {
+          "reveal_subline": true,
+          "tts": "Each one carrying a prayer that matters.",
+          "head_pad": 0.10,
+          "tail_pad": 0.25
+        }
+      ]
+    },
+    {
+      "id": "s03_act1_seconds",
+      "type": "card_sequence",
+      "slide": {
+        "layout": "statement",
+        "badge": { "prefix": "ACT 01", "label": "THE TEMPLE RUSH" },
+        "title": "Even the kindest priest has *only seconds.*",
+        "subtitle": "Names forgotten. *Stories unheard.*"
+      },
+      "cues": [
+        {
+          "reveal_subline": false,
+          "tts": "But even the kindest priest has only a few seconds for each of them.",
+          "head_pad": 0.12,
+          "tail_pad": 0.20
+        },
+        {
+          "reveal_subline": true,
+          "tts": "Names are forgotten. Stories go unheard.",
+          "head_pad": 0.10,
+          "tail_pad": 0.25
+        }
+      ]
+    },
+    {
+      "id": "s04_act2_cloud",
+      "type": "card_sequence",
+      "slide": {
+        "layout": "statement",
+        "badge": { "prefix": "ACT 02", "label": "THE CLOUD PROBLEM" },
+        "title": "And the apps that promise to help?",
+        "subtitle": "Your face. Your fears. Your prayers — *sent to a server you'll never see.*"
+      },
+      "cues": [
+        {
+          "reveal_subline": false,
+          "tts": "And the apps that promise to help?",
+          "head_pad": 0.12,
+          "tail_pad": 0.18
+        },
+        {
+          "reveal_subline": true,
+          "tts": "They send your face, your fears, and your prayers to a server you will never see.",
+          "head_pad": 0.10,
+          "tail_pad": 0.25
+        }
+      ]
+    },
+    {
+      "id": "s05_act3_reveal",
+      "type": "veo_broll",
+      "duration": 6,
+      "ref": "pandit_full",
+      "prompt": "Slow gentle cinematic dolly push-in toward the sleek matte white HoloSpectra display booth in a bright studio. Inside the glowing glass frame, the calm Hindu priest stands serenely with hands folded in Namaste, gentle natural breathing and subtle warm golden light. Completely silent, no text overlays.",
+      "tts": "So we built a pandit who lives inside the temple.",
+      "badge": { "prefix": "ACT 03", "label": "THE DIGITAL PANDIT" },
+      "caption": "So we built a *pandit* who lives *inside the temple.*"
+    },
+    {
+      "id": "s06_pandit_greeting",
+      "type": "omni_dialogue",
+      "duration": 8,
+      "seed": 106,
+      "ref": "pandit_closeup",
+      "badge": { "prefix": "ACT 03", "label": "THE DIGITAL PANDIT" },
+      "prompt": "Fixed medium close-up shot of the calm middle-aged Hindu priest inside the white HoloSpectra display frame. He folds his hands gently in Namaste, smiles warmly at the camera, and speaks clearly in warm Indian English with steady pacing and natural lip sync: 'Namaskaram! Welcome. I am Pandit ji. I remember you, I pray with you, and I am here whenever you come.' Indoor soundproof studio acoustics, completely silent background, no birds, no nature sounds, no music, only clear close-mic human speech. No text or subtitles on screen.",
+      "turns": [
+        {
+          "speaker": "PANDIT JI",
+          "spoken": "Namaskaram! Welcome. I am Pandit ji.",
+          "caption": "*Namaskaram!* Welcome. I am Pandit ji."
+        },
+        {
+          "speaker": "PANDIT JI",
+          "spoken": "I remember you, I pray with you, and I am here.",
+          "caption": "I *remember* you, I *pray* with you, and I am *here.*"
+        }
+      ]
+    },
+    {
+      "id": "s07_visit1_consent",
+      "type": "narrator_plus_omni",
+      "badge": { "prefix": "CONCEPT DEMO", "label": "FIRST VISIT · CONSENT" },
+      "pre_narrator": {
+        "ref": "rahul_pandit",
+        "tts": "He asks, before he remembers.",
+        "caption": "He *asks,* before he remembers.",
+        "head_pad": 0.12,
+        "tail_pad": 0.22
+      },
+      "omni": {
+        "duration": 12,
+        "seed": 107,
+        "ref": "rahul_pandit",
+        "prompt": "Fixed locked-off wide two-shot in a soundproof white studio. On the left, a young Indian man in a light blue shirt and lanyard stands stationary in profile facing right. On the right, the Hindu priest stands inside the white HoloSpectra display booth facing left toward him. Neither person walks away; both remain stationary in frame with natural lip movement and polite gestures. Clear turn-taking Hindi dialogue: First, the priest asks warmly: 'Namaste! Kya main aapko yaad rakh sakta hoon?' Next, the young man nods politely and replies: 'Haan Pandit ji. Main Rahul hoon, software engineer.' Finally, the priest smiles warmly with a gentle blessing gesture: 'Bahut achha, Rahul ji.' Indoor soundproof studio acoustics, completely silent background, no birds, no nature sounds, no music, only clear human speech. No text or subtitles on screen.",
+        "turns": [
+          {
+            "speaker": "PANDIT JI",
+            "spoken": "Namaste! Kya main aapko yaad rakh sakta hoon?",
+            "caption": "Namaste! May I *remember you?*"
+          },
+          {
+            "speaker": "RAHUL",
+            "spoken": "Haan Pandit ji. Main Rahul hoon, software engineer.",
+            "caption": "Yes, Panditji. I'm Rahul — a *software engineer.*",
+            "toast": {
+              "icon": "check",
+              "title": "Consent given",
+              "subtitle": "Asked before remembering"
+            }
+          },
+          {
+            "speaker": "PANDIT JI",
+            "spoken": "Bahut achha, Rahul ji.",
+            "caption": "Very good, *Rahul ji.*",
+            "toast": {
+              "icon": "check",
+              "title": "Consent given",
+              "subtitle": "Asked before remembering"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s08_privacy",
+      "type": "card_sequence",
+      "slide": {
+        "layout": "privacy_split",
+        "badge": { "prefix": "ACT 04", "label": "ON-DEVICE PRIVACY" },
+        "title": "Private\n*by design.*",
+        "items": [
+          {
+            "title": "Works offline",
+            "subtitle": "Conversations never leave the box"
+          },
+          {
+            "title": "Every face stays on-device",
+            "subtitle": "Memories and prayers stay inside the temple"
+          },
+          {
+            "title": "Never uploaded. Never sold.",
+            "subtitle": "Consent first, delete any time"
+          }
+        ]
+      },
+      "cues": [
+        {
+          "reveal_count": 1,
+          "tts": "He needs no internet.",
+          "head_pad": 0.12,
+          "tail_pad": 0.20
+        },
+        {
+          "reveal_count": 2,
+          "tts": "Every face, every conversation, every prayer stays on one small machine inside the temple walls.",
+          "head_pad": 0.10,
+          "tail_pad": 0.20
+        },
+        {
+          "reveal_count": 3,
+          "tts": "Never uploaded. Never sold.",
+          "head_pad": 0.10,
+          "tail_pad": 0.25
+        }
+      ]
+    },
+    {
+      "id": "s09_visit2_return",
+      "type": "narrator_plus_omni",
+      "badge": { "prefix": "CONCEPT DEMO", "label": "RETURN VISIT · MEMORY" },
+      "pre_narrator": {
+        "ref": "rahul_pandit",
+        "tts": "And when Rahul returns, he remembers what mattered.",
+        "caption": "And when Rahul returns, he *remembers what mattered.*",
+        "toast": { "icon": "dot", "title": "Recognised · Rahul" },
+        "head_pad": 0.12,
+        "tail_pad": 0.22
+      },
+      "omni": {
+        "duration": 15,
+        "seed": 209,
+        "ref": "rahul_pandit",
+        "default_toast": { "icon": "dot", "title": "Recognised · Rahul" },
+        "prompt": "Fixed locked-off wide two-shot in a soundproof white studio. On the left, the young Indian man in a light blue shirt stands stationary facing right toward the Hindu priest inside the white HoloSpectra display booth on the right. Speak with brisk, natural conversational pacing so all 3 Hindi lines finish within 12.5 seconds, leaving 2.5 seconds of peaceful folded-hands Namaste silence at the end: First, the priest welcomes him warmly: 'Rahul ji, swagat hai! Maa ki tabiyat kaisi hai?' Next, the young man replies: 'Agle hafte operation hai, Pandit ji.' Then both fold their hands in Namaste prayer as the priest prays gently and finishes completely: 'He Prabhu, maa ko shakti dein aur swasth karein. Om Shanti.' Indoor soundproof studio acoustics, completely silent background, no birds, no nature sounds, no music, only clear speech. No text or subtitles on screen.",
+        "turns": [
+          {
+            "speaker": "PANDIT JI",
+            "spoken": "Rahul ji, swagat hai! Maa ki tabiyat kaisi hai?",
+            "caption": "Rahul ji, *welcome back!* How is your *mother's health?*",
+            "toast": { "icon": "dot", "title": "Recognised · Rahul" }
+          },
+          {
+            "speaker": "RAHUL",
+            "spoken": "Agle hafte operation hai, Pandit ji.",
+            "caption": "The operation is *next week,* Panditji.",
+            "toast": { "icon": "dot", "title": "Recognised · Rahul" }
+          },
+          {
+            "speaker": "PANDIT JI",
+            "spoken": "He Prabhu, maa ko shakti dein aur swasth karein. Om Shanti.",
+            "caption": "O Lord, give her *strength,* and *heal her soon.* Om Shanti.",
+            "toast": { "icon": "dot", "title": "Recognised · Rahul" }
+          }
+        ]
+      },
+      "post_narrator": {
+        "tts": "A prayer, in his own name, for the people he loves.",
+        "caption": "A prayer, *in his own name,* for the people he loves.",
+        "head_pad": 0.15,
+        "tail_pad": 0.25
+      }
+    },
+    {
+      "id": "s10_temple_and_finale",
+      "type": "card_sequence",
+      "slide": {
+        "layout": "temple_grid",
+        "title": "Built for *every temple.*",
+        "items": [
+          {
+            "num": "01",
+            "title": "Darshan guide",
+            "subtitle": "Calm guidance for the morning crowds"
+          },
+          {
+            "num": "02",
+            "title": "Personal sankalpa",
+            "subtitle": "Recited in every devotee's own name"
+          },
+          {
+            "num": "03",
+            "title": "Festival rush",
+            "subtitle": "Every devotee answered, every hour"
+          },
+          {
+            "num": "04",
+            "title": "Midnight prayer",
+            "subtitle": "When no priest is awake, someone still listens"
+          }
+        ]
+      },
+      "cues": [
+        {
+          "reveal_count": 1,
+          "tts": "A darshan guide for the morning crowds.",
+          "head_pad": 0.12,
+          "tail_pad": 0.20
+        },
+        {
+          "reveal_count": 2,
+          "tts": "A personal sankalpa in every devotee's name.",
+          "head_pad": 0.10,
+          "tail_pad": 0.20
+        },
+        {
+          "reveal_count": 3,
+          "tts": "Festival rush answered in their own language.",
+          "head_pad": 0.10,
+          "tail_pad": 0.20
+        },
+        {
+          "reveal_count": 4,
+          "tts": "And at midnight, when no priest is awake, someone still listens.",
+          "head_pad": 0.10,
+          "tail_pad": 0.25
+        },
+        {
+          "slide": {
+            "layout": "finale",
+            "title": "Every devotee.\n*Remembered.*",
+            "pills": [
+              "No internet",
+              "On-device memory",
+              "Consent-first",
+              "Prays by name"
+            ],
+            "footer": "HOLOSPECTRA · DIGITAL PANDIT · RUNS ENTIRELY ON-SITE"
+          },
+          "reveal_count": 4,
+          "tts": "Private by design. Fully offline. Every devotee, remembered.",
+          "head_pad": 0.15,
+          "tail_pad": 1.80
+        }
+      ]
+    }
+  ]
+}

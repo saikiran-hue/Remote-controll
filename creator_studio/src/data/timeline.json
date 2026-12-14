@@ -1,0 +1,1246 @@
+{
+  "fps": 30,
+  "bpm": 120,
+  "framesPerBeat": 15,
+  "transitionFrames": 12,
+  "ttsDurations": {
+    "tts_hook": 5.416,
+    "tts_trust_gap": 3.6097,
+    "tts_reveal": 7.3492,
+    "tts_vault": 5.1989,
+    "tts_return": 5.208,
+    "tts_finale": 5.3333
+  },
+  "clips": {
+    "s02": {
+      "duration_sec": 6.0,
+      "width": 1280,
+      "height": 720,
+      "has_audio": false,
+      "source": "vertex_cache"
+    },
+    "s05": {
+      "duration_sec": 8.0,
+      "width": 1920,
+      "height": 1080,
+      "has_audio": false,
+      "source": "vertex_cache"
+    },
+    "s06": {
+      "duration_sec": 10.0267,
+      "width": 1920,
+      "height": 1080,
+      "has_audio": true,
+      "source": "vertex_cache"
+    },
+    "s07": {
+      "duration_sec": 12.032,
+      "width": 1280,
+      "height": 720,
+      "has_audio": true,
+      "source": "vertex_cache"
+    },
+    "s08": {
+      "duration_sec": 6.0,
+      "width": 1280,
+      "height": 720,
+      "has_audio": false,
+      "source": "vertex_cache"
+    },
+    "s09": {
+      "duration_sec": 16.0427,
+      "width": 1280,
+      "height": 720,
+      "has_audio": true,
+      "source": "vertex_cache"
+    },
+    "s10": {
+      "duration_sec": 8.0,
+      "width": 1920,
+      "height": 1080,
+      "has_audio": false,
+      "source": "vertex_cache"
+    }
+  },
+  "dialogue": {
+    "s06": {
+      "duration_sec": 10.0267,
+      "turn_windows": [
+        {
+          "turn_index": 0,
+          "start_sec": 0.37,
+          "end_sec": 4.32
+        },
+        {
+          "turn_index": 1,
+          "start_sec": 4.74,
+          "end_sec": 9.84
+        }
+      ],
+      "captions": [
+        {
+          "text": "Pranam,",
+          "display": "Pranam,",
+          "highlight": true,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 0,
+          "startMs": 370,
+          "endMs": 1202,
+          "timestampMs": 702,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": null
+        },
+        {
+          "text": " and",
+          "display": "and",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 0,
+          "startMs": 1202,
+          "endMs": 1617,
+          "timestampMs": 1368,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": null
+        },
+        {
+          "text": " welcome.",
+          "display": "welcome.",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 0,
+          "startMs": 1617,
+          "endMs": 2588,
+          "timestampMs": 2005,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": null
+        },
+        {
+          "text": " I",
+          "display": "I",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 0,
+          "startMs": 2588,
+          "endMs": 2795,
+          "timestampMs": 2671,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": null
+        },
+        {
+          "text": " am",
+          "display": "am",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 0,
+          "startMs": 2795,
+          "endMs": 3073,
+          "timestampMs": 2905,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": null
+        },
+        {
+          "text": " Acharya",
+          "display": "Acharya",
+          "highlight": true,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 0,
+          "startMs": 3073,
+          "endMs": 4043,
+          "timestampMs": 3461,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": null
+        },
+        {
+          "text": " ji.",
+          "display": "ji.",
+          "highlight": true,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 0,
+          "startMs": 4043,
+          "endMs": 4320,
+          "timestampMs": 4153,
+          "confidence": 1.0,
+          "pageBreakAfter": true,
+          "toast": null
+        },
+        {
+          "text": " Here,",
+          "display": "Here,",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 1,
+          "startMs": 4740,
+          "endMs": 5174,
+          "timestampMs": 4913,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": null
+        },
+        {
+          "text": " no",
+          "display": "no",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 1,
+          "startMs": 5174,
+          "endMs": 5391,
+          "timestampMs": 5260,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": null
+        },
+        {
+          "text": " prayer",
+          "display": "prayer",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 1,
+          "startMs": 5391,
+          "endMs": 6042,
+          "timestampMs": 5651,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": null
+        },
+        {
+          "text": " is",
+          "display": "is",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 1,
+          "startMs": 6042,
+          "endMs": 6259,
+          "timestampMs": 6128,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": null
+        },
+        {
+          "text": " rushed",
+          "display": "rushed",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 1,
+          "startMs": 6259,
+          "endMs": 6910,
+          "timestampMs": 6519,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": null
+        },
+        {
+          "text": " —",
+          "display": "—",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 1,
+          "startMs": 6910,
+          "endMs": 7073,
+          "timestampMs": 6975,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": null
+        },
+        {
+          "text": " I",
+          "display": "I",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 1,
+          "startMs": 7073,
+          "endMs": 7236,
+          "timestampMs": 7138,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": null
+        },
+        {
+          "text": " listen,",
+          "display": "listen,",
+          "highlight": true,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 1,
+          "startMs": 7236,
+          "endMs": 7887,
+          "timestampMs": 7496,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": null
+        },
+        {
+          "text": " I",
+          "display": "I",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 1,
+          "startMs": 7887,
+          "endMs": 8050,
+          "timestampMs": 7952,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": null
+        },
+        {
+          "text": " remember,",
+          "display": "remember,",
+          "highlight": true,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 1,
+          "startMs": 8050,
+          "endMs": 8918,
+          "timestampMs": 8397,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": null
+        },
+        {
+          "text": " and",
+          "display": "and",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 1,
+          "startMs": 8918,
+          "endMs": 9243,
+          "timestampMs": 9048,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": null
+        },
+        {
+          "text": " I",
+          "display": "I",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 1,
+          "startMs": 9243,
+          "endMs": 9406,
+          "timestampMs": 9308,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": null
+        },
+        {
+          "text": " stay.",
+          "display": "stay.",
+          "highlight": true,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 1,
+          "startMs": 9406,
+          "endMs": 9840,
+          "timestampMs": 9579,
+          "confidence": 1.0,
+          "pageBreakAfter": true,
+          "toast": null
+        }
+      ]
+    },
+    "s07": {
+      "duration_sec": 12.032,
+      "turn_windows": [
+        {
+          "turn_index": 0,
+          "start_sec": 0.14,
+          "end_sec": 3.96
+        },
+        {
+          "turn_index": 1,
+          "start_sec": 4.01,
+          "end_sec": 8.15
+        },
+        {
+          "turn_index": 2,
+          "start_sec": 8.2,
+          "end_sec": 11.02
+        }
+      ],
+      "captions": [
+        {
+          "text": "Blessings,",
+          "display": "Blessings,",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 0,
+          "startMs": 140,
+          "endMs": 1033,
+          "timestampMs": 497,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": null
+        },
+        {
+          "text": " my",
+          "display": "my",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 0,
+          "startMs": 1033,
+          "endMs": 1231,
+          "timestampMs": 1112,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": null
+        },
+        {
+          "text": " child.",
+          "display": "child.",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 0,
+          "startMs": 1231,
+          "endMs": 1728,
+          "timestampMs": 1429,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": null
+        },
+        {
+          "text": " May",
+          "display": "May",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 0,
+          "startMs": 1728,
+          "endMs": 2025,
+          "timestampMs": 1847,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": null
+        },
+        {
+          "text": " I",
+          "display": "I",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 0,
+          "startMs": 2025,
+          "endMs": 2174,
+          "timestampMs": 2084,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": null
+        },
+        {
+          "text": " remember",
+          "display": "remember",
+          "highlight": true,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 0,
+          "startMs": 2174,
+          "endMs": 2968,
+          "timestampMs": 2491,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": null
+        },
+        {
+          "text": " your",
+          "display": "your",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 0,
+          "startMs": 2968,
+          "endMs": 3365,
+          "timestampMs": 3126,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": null
+        },
+        {
+          "text": " prayer?",
+          "display": "prayer?",
+          "highlight": true,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 0,
+          "startMs": 3365,
+          "endMs": 3960,
+          "timestampMs": 3603,
+          "confidence": 1.0,
+          "pageBreakAfter": true,
+          "toast": null
+        },
+        {
+          "text": " Yes,",
+          "display": "Yes,",
+          "highlight": false,
+          "speaker": "ANANYA",
+          "turnIndex": 1,
+          "startMs": 4010,
+          "endMs": 4271,
+          "timestampMs": 4114,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "check",
+            "title": "Consent granted",
+            "subtitle": "Saved on-device only"
+          }
+        },
+        {
+          "text": " Acharyaji.",
+          "display": "Acharyaji.",
+          "highlight": false,
+          "speaker": "ANANYA",
+          "turnIndex": 1,
+          "startMs": 4271,
+          "endMs": 5056,
+          "timestampMs": 4584,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "check",
+            "title": "Consent granted",
+            "subtitle": "Saved on-device only"
+          }
+        },
+        {
+          "text": " I'm",
+          "display": "I'm",
+          "highlight": false,
+          "speaker": "ANANYA",
+          "turnIndex": 1,
+          "startMs": 5056,
+          "endMs": 5230,
+          "timestampMs": 5125,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "check",
+            "title": "Consent granted",
+            "subtitle": "Saved on-device only"
+          }
+        },
+        {
+          "text": " Ananya",
+          "display": "Ananya",
+          "highlight": false,
+          "speaker": "ANANYA",
+          "turnIndex": 1,
+          "startMs": 5230,
+          "endMs": 5753,
+          "timestampMs": 5439,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "check",
+            "title": "Consent granted",
+            "subtitle": "Saved on-device only"
+          }
+        },
+        {
+          "text": " —",
+          "display": "—",
+          "highlight": false,
+          "speaker": "ANANYA",
+          "turnIndex": 1,
+          "startMs": 5753,
+          "endMs": 5884,
+          "timestampMs": 5805,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "check",
+            "title": "Consent granted",
+            "subtitle": "Saved on-device only"
+          }
+        },
+        {
+          "text": " praying",
+          "display": "praying",
+          "highlight": false,
+          "speaker": "ANANYA",
+          "turnIndex": 1,
+          "startMs": 5884,
+          "endMs": 6494,
+          "timestampMs": 6128,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "check",
+            "title": "Consent granted",
+            "subtitle": "Saved on-device only"
+          }
+        },
+        {
+          "text": " for",
+          "display": "for",
+          "highlight": false,
+          "speaker": "ANANYA",
+          "turnIndex": 1,
+          "startMs": 6494,
+          "endMs": 6755,
+          "timestampMs": 6598,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "check",
+            "title": "Consent granted",
+            "subtitle": "Saved on-device only"
+          }
+        },
+        {
+          "text": " my",
+          "display": "my",
+          "highlight": false,
+          "speaker": "ANANYA",
+          "turnIndex": 1,
+          "startMs": 6755,
+          "endMs": 6930,
+          "timestampMs": 6824,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "check",
+            "title": "Consent granted",
+            "subtitle": "Saved on-device only"
+          }
+        },
+        {
+          "text": " father's",
+          "display": "father's",
+          "highlight": true,
+          "speaker": "ANANYA",
+          "turnIndex": 1,
+          "startMs": 6930,
+          "endMs": 7540,
+          "timestampMs": 7174,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "check",
+            "title": "Consent granted",
+            "subtitle": "Saved on-device only"
+          }
+        },
+        {
+          "text": " surgery.",
+          "display": "surgery.",
+          "highlight": true,
+          "speaker": "ANANYA",
+          "turnIndex": 1,
+          "startMs": 7540,
+          "endMs": 8150,
+          "timestampMs": 7784,
+          "confidence": 1.0,
+          "pageBreakAfter": true,
+          "toast": {
+            "icon": "check",
+            "title": "Consent granted",
+            "subtitle": "Saved on-device only"
+          }
+        },
+        {
+          "text": " Mahadev",
+          "display": "Mahadev",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 2,
+          "startMs": 8200,
+          "endMs": 8931,
+          "timestampMs": 8492,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "check",
+            "title": "Consent granted",
+            "subtitle": "Saved on-device only"
+          }
+        },
+        {
+          "text": " will",
+          "display": "will",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 2,
+          "startMs": 8931,
+          "endMs": 9349,
+          "timestampMs": 9098,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "check",
+            "title": "Consent granted",
+            "subtitle": "Saved on-device only"
+          }
+        },
+        {
+          "text": " protect",
+          "display": "protect",
+          "highlight": true,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 2,
+          "startMs": 9349,
+          "endMs": 10080,
+          "timestampMs": 9641,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "check",
+            "title": "Consent granted",
+            "subtitle": "Saved on-device only"
+          }
+        },
+        {
+          "text": " him,",
+          "display": "him,",
+          "highlight": true,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 2,
+          "startMs": 10080,
+          "endMs": 10393,
+          "timestampMs": 10205,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "check",
+            "title": "Consent granted",
+            "subtitle": "Saved on-device only"
+          }
+        },
+        {
+          "text": " Ananya.",
+          "display": "Ananya.",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 2,
+          "startMs": 10393,
+          "endMs": 11020,
+          "timestampMs": 10643,
+          "confidence": 1.0,
+          "pageBreakAfter": true,
+          "toast": {
+            "icon": "check",
+            "title": "Consent granted",
+            "subtitle": "Saved on-device only"
+          }
+        }
+      ]
+    },
+    "s09": {
+      "duration_sec": 16.0427,
+      "turn_windows": [
+        {
+          "turn_index": 0,
+          "start_sec": 0.19,
+          "end_sec": 5.52
+        },
+        {
+          "turn_index": 1,
+          "start_sec": 5.75,
+          "end_sec": 9.18
+        },
+        {
+          "turn_index": 2,
+          "start_sec": 10.2,
+          "end_sec": 15.76
+        }
+      ],
+      "captions": [
+        {
+          "text": "Ananya,",
+          "display": "Ananya,",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 0,
+          "startMs": 190,
+          "endMs": 934,
+          "timestampMs": 487,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "dot",
+            "title": "Recognised locally · Ananya"
+          }
+        },
+        {
+          "text": " welcome",
+          "display": "welcome",
+          "highlight": true,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 0,
+          "startMs": 934,
+          "endMs": 1801,
+          "timestampMs": 1281,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "dot",
+            "title": "Recognised locally · Ananya"
+          }
+        },
+        {
+          "text": " back!",
+          "display": "back!",
+          "highlight": true,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 0,
+          "startMs": 1801,
+          "endMs": 2297,
+          "timestampMs": 1999,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "dot",
+            "title": "Recognised locally · Ananya"
+          }
+        },
+        {
+          "text": " How",
+          "display": "How",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 0,
+          "startMs": 2297,
+          "endMs": 2669,
+          "timestampMs": 2445,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "dot",
+            "title": "Recognised locally · Ananya"
+          }
+        },
+        {
+          "text": " did",
+          "display": "did",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 0,
+          "startMs": 2669,
+          "endMs": 3041,
+          "timestampMs": 2817,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "dot",
+            "title": "Recognised locally · Ananya"
+          }
+        },
+        {
+          "text": " your",
+          "display": "your",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 0,
+          "startMs": 3041,
+          "endMs": 3537,
+          "timestampMs": 3239,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "dot",
+            "title": "Recognised locally · Ananya"
+          }
+        },
+        {
+          "text": " father's",
+          "display": "father's",
+          "highlight": true,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 0,
+          "startMs": 3537,
+          "endMs": 4404,
+          "timestampMs": 3884,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "dot",
+            "title": "Recognised locally · Ananya"
+          }
+        },
+        {
+          "text": " surgery",
+          "display": "surgery",
+          "highlight": true,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 0,
+          "startMs": 4404,
+          "endMs": 5272,
+          "timestampMs": 4751,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "dot",
+            "title": "Recognised locally · Ananya"
+          }
+        },
+        {
+          "text": " go?",
+          "display": "go?",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 0,
+          "startMs": 5272,
+          "endMs": 5520,
+          "timestampMs": 5371,
+          "confidence": 1.0,
+          "pageBreakAfter": true,
+          "toast": {
+            "icon": "dot",
+            "title": "Recognised locally · Ananya"
+          }
+        },
+        {
+          "text": " Everything",
+          "display": "Everything",
+          "highlight": false,
+          "speaker": "ANANYA",
+          "turnIndex": 1,
+          "startMs": 5750,
+          "endMs": 6521,
+          "timestampMs": 6058,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "dot",
+            "title": "Recognised locally · Ananya"
+          }
+        },
+        {
+          "text": " succeeded,",
+          "display": "succeeded,",
+          "highlight": true,
+          "speaker": "ANANYA",
+          "turnIndex": 1,
+          "startMs": 6521,
+          "endMs": 7214,
+          "timestampMs": 6798,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "dot",
+            "title": "Recognised locally · Ananya"
+          }
+        },
+        {
+          "text": " Acharyaji",
+          "display": "Acharyaji",
+          "highlight": false,
+          "speaker": "ANANYA",
+          "turnIndex": 1,
+          "startMs": 7214,
+          "endMs": 7908,
+          "timestampMs": 7491,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "dot",
+            "title": "Recognised locally · Ananya"
+          }
+        },
+        {
+          "text": " —",
+          "display": "—",
+          "highlight": false,
+          "speaker": "ANANYA",
+          "turnIndex": 1,
+          "startMs": 7908,
+          "endMs": 8024,
+          "timestampMs": 7954,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "dot",
+            "title": "Recognised locally · Ananya"
+          }
+        },
+        {
+          "text": " he",
+          "display": "he",
+          "highlight": false,
+          "speaker": "ANANYA",
+          "turnIndex": 1,
+          "startMs": 8024,
+          "endMs": 8178,
+          "timestampMs": 8085,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "dot",
+            "title": "Recognised locally · Ananya"
+          }
+        },
+        {
+          "text": " came",
+          "display": "came",
+          "highlight": true,
+          "speaker": "ANANYA",
+          "turnIndex": 1,
+          "startMs": 8178,
+          "endMs": 8486,
+          "timestampMs": 8301,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "dot",
+            "title": "Recognised locally · Ananya"
+          }
+        },
+        {
+          "text": " home",
+          "display": "home",
+          "highlight": false,
+          "speaker": "ANANYA",
+          "turnIndex": 1,
+          "startMs": 8486,
+          "endMs": 8795,
+          "timestampMs": 8609,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "dot",
+            "title": "Recognised locally · Ananya"
+          }
+        },
+        {
+          "text": " today!",
+          "display": "today!",
+          "highlight": true,
+          "speaker": "ANANYA",
+          "turnIndex": 1,
+          "startMs": 8795,
+          "endMs": 9180,
+          "timestampMs": 8949,
+          "confidence": 1.0,
+          "pageBreakAfter": true,
+          "toast": {
+            "icon": "dot",
+            "title": "Recognised locally · Ananya"
+          }
+        },
+        {
+          "text": " Praise",
+          "display": "Praise",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 2,
+          "startMs": 10200,
+          "endMs": 10780,
+          "timestampMs": 10432,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "dot",
+            "title": "Recognised locally · Ananya"
+          }
+        },
+        {
+          "text": " Mahadev.",
+          "display": "Mahadev.",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 2,
+          "startMs": 10780,
+          "endMs": 11457,
+          "timestampMs": 11050,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "dot",
+            "title": "Recognised locally · Ananya"
+          }
+        },
+        {
+          "text": " May",
+          "display": "May",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 2,
+          "startMs": 11457,
+          "endMs": 11747,
+          "timestampMs": 11573,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "dot",
+            "title": "Recognised locally · Ananya"
+          }
+        },
+        {
+          "text": " God",
+          "display": "God",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 2,
+          "startMs": 11747,
+          "endMs": 12037,
+          "timestampMs": 11863,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "dot",
+            "title": "Recognised locally · Ananya"
+          }
+        },
+        {
+          "text": " grant",
+          "display": "grant",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 2,
+          "startMs": 12037,
+          "endMs": 12521,
+          "timestampMs": 12230,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "dot",
+            "title": "Recognised locally · Ananya"
+          }
+        },
+        {
+          "text": " him",
+          "display": "him",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 2,
+          "startMs": 12521,
+          "endMs": 12811,
+          "timestampMs": 12637,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "dot",
+            "title": "Recognised locally · Ananya"
+          }
+        },
+        {
+          "text": " a",
+          "display": "a",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 2,
+          "startMs": 12811,
+          "endMs": 12956,
+          "timestampMs": 12869,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "dot",
+            "title": "Recognised locally · Ananya"
+          }
+        },
+        {
+          "text": " long,",
+          "display": "long,",
+          "highlight": true,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 2,
+          "startMs": 12956,
+          "endMs": 13343,
+          "timestampMs": 13110,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "dot",
+            "title": "Recognised locally · Ananya"
+          }
+        },
+        {
+          "text": " healthy",
+          "display": "healthy",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 2,
+          "startMs": 13343,
+          "endMs": 14019,
+          "timestampMs": 13613,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "dot",
+            "title": "Recognised locally · Ananya"
+          }
+        },
+        {
+          "text": " life.",
+          "display": "life.",
+          "highlight": true,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 2,
+          "startMs": 14019,
+          "endMs": 14406,
+          "timestampMs": 14173,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "dot",
+            "title": "Recognised locally · Ananya"
+          }
+        },
+        {
+          "text": " Om",
+          "display": "Om",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 2,
+          "startMs": 14406,
+          "endMs": 14600,
+          "timestampMs": 14483,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "dot",
+            "title": "Recognised locally · Ananya"
+          }
+        },
+        {
+          "text": " Namah",
+          "display": "Namah",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 2,
+          "startMs": 14600,
+          "endMs": 15083,
+          "timestampMs": 14793,
+          "confidence": 1.0,
+          "pageBreakAfter": false,
+          "toast": {
+            "icon": "dot",
+            "title": "Recognised locally · Ananya"
+          }
+        },
+        {
+          "text": " Shivaya.",
+          "display": "Shivaya.",
+          "highlight": false,
+          "speaker": "ACHARYA JI",
+          "turnIndex": 2,
+          "startMs": 15083,
+          "endMs": 15760,
+          "timestampMs": 15353,
+          "confidence": 1.0,
+          "pageBreakAfter": true,
+          "toast": {
+            "icon": "dot",
+            "title": "Recognised locally · Ananya"
+          }
+        }
+      ]
+    }
+  },
+  "acts16x9": {
+    "act1": 180,
+    "act2": 375,
+    "act3": 315,
+    "act4": 375,
+    "act5": 195,
+    "act6Hook": 165,
+    "act6": 660,
+    "act7": 195
+  },
+  "actsShort": {
+    "act1": 180,
+    "act2": 135,
+    "act3": 315,
+    "act4": 360,
+    "act6Hook": 60,
+    "act6": 360,
+    "act7": 180
+  }
+}

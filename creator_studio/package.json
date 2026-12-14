@@ -1,0 +1,28 @@
+{
+  "name": "holospectra-creator-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Remotion 4.0.549 beat-synced, rotoscope-layered motion studio for HoloSpectra Sanctuary (16:9 4K & 9:16 Shorts).",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render:16x9": "remotion render src/index.ts HoloSpectraCreator16x9 ../outputs/holospectra_creator_edit_16x9.mp4 --concurrency=2",
+    "render:4k": "remotion render src/index.ts HoloSpectraCreator16x9 ../outputs/holospectra_creator_edit_4k.mp4 --scale=2",
+    "render:short": "remotion render src/index.ts HoloSpectraShort9x16 ../outputs/holospectra_creator_short_9x16.mp4 --concurrency=2",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/captions": "4.0.549",
+    "@remotion/cli": "4.0.549",
+    "@remotion/google-fonts": "4.0.549",
+    "@remotion/noise": "4.0.549",
+    "@remotion/transitions": "4.0.549",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.549",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.12",
+    "typescript": "5.6.3"
+  }
+}

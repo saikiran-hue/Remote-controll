@@ -34,3 +34,12 @@ flow_4k_pack/**/cache/align_*.json
 flow_4k_pack/**/cache/veo_*.mp4
 flow_4k_pack/**/cache/omni_*.mp4
 
+# Remotion Creator Studio dependencies & locally prepared media (populated via src.prepare_creator_assets)
+creator_studio/node_modules/
+creator_studio/out/
+creator_studio/.remotion/
+creator_studio/public/clips/
+creator_studio/public/refs/
+creator_studio/public/cutouts/
+creator_studio/public/tts/
+creator_studio/public/sfx/

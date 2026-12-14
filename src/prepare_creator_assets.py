@@ -16,6 +16,8 @@ from typing import Any
 
 import numpy as np
 
+from src.compose_cinema_score import prepare_music_and_foley
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 FLOW_CLIPS_DIR = REPO_ROOT / "flow_4k_pack" / "varanasi" / "flow_clips"
 FLOW_REFS_DIR = REPO_ROOT / "flow_4k_pack" / "varanasi" / "refs"
@@ -60,6 +62,8 @@ OFFICIAL_REMOTION_SFX = [
     "switch.wav",
     "mouse-click.wav",
     "shutter-modern.wav",
+    "shutter-old.wav",
+    "page-turn.wav",
     "ding.wav",
 ]
 
@@ -343,104 +347,24 @@ def _write_stereo_wav(path: Path, samples: np.ndarray, sample_rate: int = SAMPLE
         wf.writeframes(pcm.tobytes())
 
 
-def _synth_beat_bed(out_wav: Path, duration_sec: float = 65.0, bpm: float = 120.0) -> None:
-    """Synthesize a crisp 120 BPM warm cinematic pulse + D-minor sanctuary pad."""
-    n_samples = int(round(duration_sec * SAMPLE_RATE))
-    t = np.arange(n_samples, dtype=np.float64) / SAMPLE_RATE
-    beat_sec = 60.0 / bpm  # 0.500s per beat = 15 frames @ 30fps
-
-    # Warm evolving D-minor atmospheric pad (D2, A2, F3, A3) with slow filter-like amplitude shimmer
-    pad = (
-        0.34 * np.sin(2 * np.pi * 73.42 * t)
-        + 0.24 * np.sin(2 * np.pi * 110.00 * t + 0.4)
-        + 0.14 * np.sin(2 * np.pi * 174.61 * t + 1.1)
-        + 0.09 * np.sin(2 * np.pi * 220.00 * t + 0.7)
-    )
-    shimmer = 0.72 + 0.28 * np.sin(2 * np.pi * 0.25 * t)
-    pad = pad * shimmer * 0.22
-
-    # 120 BPM Kick on beats 0, 2, 4... + subtle rim/tick on every quarter beat (0.500s)
-    beat_phase = t % beat_sec
-    beat_idx = np.floor(t / beat_sec).astype(np.int64)
-    is_kick = (beat_idx % 2 == 0)
-
-    # Exponential pitch-drop sub-kick (95Hz -> 42Hz)
-    kick_env = np.where(is_kick, np.exp(-beat_phase * 14.0) * (beat_phase < 0.22), 0.0)
-    kick_freq = 42.0 + 58.0 * np.exp(-beat_phase * 28.0)
-    kick = 0.58 * kick_env * np.sin(2 * np.pi * kick_freq * beat_phase)
-
-    # Crisp muted wooden/rim transient on offbeats & quarters for tactile beat lock
-    rng = np.random.default_rng(42)
-    noise = rng.normal(0.0, 1.0, size=n_samples)
-    tick_env = np.exp(-beat_phase * 65.0) * (beat_phase < 0.08)
-    wood_tone = np.sin(2 * np.pi * np.where(beat_idx % 4 == 0, 1180.0, 880.0) * beat_phase)
-    perc = 0.16 * tick_env * (0.65 * wood_tone + 0.35 * noise)
-
-    # Half-beat soft shaker on offbeat 8th notes
-    half_phase = (t + beat_sec * 0.5) % beat_sec
-    shaker_env = np.exp(-half_phase * 48.0) * (half_phase < 0.07)
-    shaker = 0.04 * shaker_env * noise
-
-    mono = pad + kick + perc + shaker
-    # Subtle stereo width by micro-phase offset on pad
-    left = mono + 0.03 * np.sin(2 * np.pi * 174.61 * t) * shimmer
-    right = mono - 0.03 * np.sin(2 * np.pi * 174.61 * t) * shimmer
-
-    fade_n = int(0.15 * SAMPLE_RATE)
-    env = np.ones(n_samples, dtype=np.float64)
-    env[:fade_n] = np.linspace(0.0, 1.0, fade_n)
-    env[-fade_n:] = np.linspace(1.0, 0.0, fade_n)
-    stereo = np.stack([left * env, right * env], axis=1)
-    _write_stereo_wav(out_wav, stereo)
-
-
-def _synth_sub_impact(out_wav: Path, duration_sec: float = 1.4) -> None:
-    n = int(round(duration_sec * SAMPLE_RATE))
-    t = np.arange(n, dtype=np.float64) / SAMPLE_RATE
-    rng = np.random.default_rng(7)
-    freq = 28.0 + 48.0 * np.exp(-t * 9.0)
-    sub = np.sin(2 * np.pi * freq * t) * np.exp(-t * 3.1)
-    punch = np.exp(-t * 45.0) * rng.normal(0.0, 0.25, size=n)
-    mono = np.tanh((sub * 0.85 + punch) * 1.4) * 0.82
-    fade_out = int(0.12 * SAMPLE_RATE)
-    mono[-fade_out:] *= np.linspace(1.0, 0.0, fade_out)
-    _write_stereo_wav(out_wav, np.stack([mono, mono], axis=1))
-
-
-def _synth_riser_swell(out_wav: Path, duration_sec: float = 1.0) -> None:
-    n = int(round(duration_sec * SAMPLE_RATE))
-    t = np.arange(n, dtype=np.float64) / SAMPLE_RATE
-    rng = np.random.default_rng(99)
-    progress = t / duration_sec
-    swell = np.power(progress, 2.2)
-    sweep_tone = np.sin(2 * np.pi * (160.0 + 980.0 * (progress ** 2)) * t)
-    noise = rng.normal(0.0, 0.35, size=n)
-    mono = swell * (0.45 * sweep_tone + 0.55 * noise) * 0.55
-    # Crisp tail cut at end for clean landing
-    tail = int(0.03 * SAMPLE_RATE)
-    mono[-tail:] *= np.linspace(1.0, 0.0, tail)
-    _write_stereo_wav(out_wav, np.stack([mono, mono], axis=1))
-
-
 def _synth_fallback_sfx(name: str, out_wav: Path) -> None:
     rng = np.random.default_rng(sum(ord(c) for c in name))
-    if name in ("whoosh.wav", "whip.wav"):
-        dur = 0.38 if name == "whip.wav" else 0.55
-        n = int(dur * SAMPLE_RATE)
-        t = np.arange(n, dtype=np.float64) / SAMPLE_RATE
-        env = np.sin(np.pi * (t / dur)) ** 2
-        tone = np.sin(2 * np.pi * (240.0 + 420.0 * np.sin(np.pi * t / dur)) * t)
-        sig = env * (0.72 * rng.normal(0.0, 0.65, n) + 0.28 * tone) * 0.65
+    if name in ("whoosh.wav", "whip.wav", "page-turn.wav"):
+        dur = 0.42
+        n_s = int(dur * SAMPLE_RATE)
+        t = np.arange(n_s, dtype=np.float64) / SAMPLE_RATE
+        env = np.sin(np.pi * (t / dur)) ** 1.7
+        sig = env * rng.normal(0.0, 0.55, n_s) * 0.6
     elif name == "ding.wav":
         dur = 0.85
-        n = int(dur * SAMPLE_RATE)
-        t = np.arange(n, dtype=np.float64) / SAMPLE_RATE
+        n_s = int(dur * SAMPLE_RATE)
+        t = np.arange(n_s, dtype=np.float64) / SAMPLE_RATE
         sig = np.exp(-t * 5.2) * (0.65 * np.sin(2 * np.pi * 1046.5 * t) + 0.35 * np.sin(2 * np.pi * 1567.98 * t)) * 0.5
-    else:  # mouse-click, switch, shutter-modern
-        dur = 0.14
-        n = int(dur * SAMPLE_RATE)
-        t = np.arange(n, dtype=np.float64) / SAMPLE_RATE
-        sig = np.exp(-t * 70.0) * (0.55 * np.sin(2 * np.pi * 1400.0 * t) + 0.45 * rng.normal(0.0, 0.5, n)) * 0.6
+    else:  # mouse-click, switch, shutter-modern, shutter-old
+        dur = 0.16
+        n_s = int(dur * SAMPLE_RATE)
+        t = np.arange(n_s, dtype=np.float64) / SAMPLE_RATE
+        sig = np.exp(-t * 65.0) * (0.55 * np.sin(2 * np.pi * 1250.0 * t) + 0.45 * rng.normal(0.0, 0.5, n_s)) * 0.6
     _write_stereo_wav(out_wav, np.stack([sig, sig], axis=1))
 
 
@@ -448,10 +372,9 @@ def _prepare_sfx() -> None:
     sfx_out = PUBLIC_DIR / "sfx"
     sfx_out.mkdir(parents=True, exist_ok=True)
 
-    _synth_beat_bed(sfx_out / "beat_bed_120bpm.wav", duration_sec=90.0, bpm=120.0)
-    _synth_sub_impact(sfx_out / "sub_impact.wav", duration_sec=1.4)
-    _synth_riser_swell(sfx_out / "riser_swell.wav", duration_sec=1.0)
-    print("[sfx] Synthesized beat_bed_120bpm.wav, sub_impact.wav, riser_swell.wav")
+    old_loop = sfx_out / "beat_bed_120bpm.wav"
+    if old_loop.is_file():
+        old_loop.unlink()
 
     for name in OFFICIAL_REMOTION_SFX:
         dst = sfx_out / name
@@ -468,14 +391,230 @@ def _prepare_sfx() -> None:
             _synth_fallback_sfx(name, dst)
 
 
+def _synth_brush_stroke(
+    width: int,
+    height: int,
+    rgb: tuple[int, int, int],
+    highlight_rgb: tuple[int, int, int],
+    seed: int,
+) -> Any:
+    """Create a hand-painted dry-bristle brush stroke RGBA PNG with tapered ends."""
+    from PIL import Image, ImageFilter
+
+    rng = np.random.default_rng(seed)
+    x = np.linspace(0.0, 1.0, width)[None, :]
+    y = np.linspace(-1.0, 1.0, height)[:, None]
+
+    # Organic wavy center curve & tapered end widths
+    center_offset = 0.09 * np.sin(x * np.pi * 3.1 + 0.4) + 0.04 * np.cos(x * np.pi * 7.3)
+    edge_taper = np.minimum(1.0, x / 0.07) * np.minimum(1.0, (1.0 - x) / 0.09)
+    half_h = (0.72 * edge_taper) * (0.86 + 0.14 * np.sin(x * 19.0))
+    dist = np.abs(y - center_offset) / np.maximum(0.08, half_h)
+
+    # Dry bristle horizontal streaks (vary cleanly per row)
+    row_streaks = rng.uniform(0.45, 1.0, size=(height, 1))
+    row_low = np.convolve(row_streaks[:, 0], np.ones(3) / 3.0, mode="same")[:, None]
+    fine_grain = rng.normal(0.0, 0.10, size=(height, width))
+    alpha_f = np.clip((1.0 - dist ** 1.8) * (0.78 + 0.25 * row_low) + fine_grain, 0.0, 1.0)
+    alpha_f *= np.clip(edge_taper * 1.4, 0.0, 1.0)
+
+    # Smooth pigment modulation inside stroke
+    mix = np.clip(0.5 + 0.5 * np.sin(x * np.pi * 2.0) - y * 0.25, 0.0, 1.0)
+    arr = np.zeros((height, width, 4), dtype=np.uint8)
+    for c_idx in range(3):
+        col = rgb[c_idx] * (1.0 - 0.35 * mix) + highlight_rgb[c_idx] * (0.35 * mix)
+        arr[:, :, c_idx] = np.clip(col, 0, 255).astype(np.uint8)
+    arr[:, :, 3] = np.clip(alpha_f * 232.0, 0, 255).astype(np.uint8)
+    im = Image.fromarray(arr, mode="RGBA").filter(ImageFilter.GaussianBlur(radius=0.6))
+    return im
+
+
+def _prepare_textures() -> None:
+    """Pre-bake warm archival paper, halftone cloud dossier card, painted brushes, ink loop, light leaks & 35mm grain."""
+    from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
+
+    tex_out = PUBLIC_DIR / "textures"
+    tex_out.mkdir(parents=True, exist_ok=True)
+    refs_out = PUBLIC_DIR / "refs"
+
+    # 1. paper_archival.png (1920x1080 RGB): #F3EDE0 warm archival stock with fiber grain & hairline border
+    paper_path = tex_out / "paper_archival.png"
+    if not paper_path.is_file():
+        w, h = 1920, 1080
+        rng = np.random.default_rng(108)
+        # Coarse paper clouds (low-res upsampled) + fine paper tooth
+        coarse = rng.normal(0.0, 6.5, size=(135, 240)).astype(np.float32)
+        coarse_im = Image.fromarray(np.clip(128 + coarse, 0, 255).astype(np.uint8)).resize((w, h), Image.Resampling.BILINEAR)
+        coarse_delta = (np.asarray(coarse_im, dtype=np.float32) - 128.0) * 0.9
+        fine_delta = rng.normal(0.0, 3.2, size=(h, w)).astype(np.float32)
+
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        dx = (xx - w * 0.5) / (w * 0.5)
+        dy = (yy - h * 0.5) / (h * 0.5)
+        edge_burn = np.clip((dx * dx + dy * dy - 0.55) * 28.0, 0.0, 26.0)
+
+        base = np.zeros((h, w, 3), dtype=np.float32)
+        base[:, :, 0] = 243.0 + coarse_delta + fine_delta - edge_burn * 0.75
+        base[:, :, 1] = 236.0 + coarse_delta + fine_delta - edge_burn * 0.95
+        base[:, :, 2] = 221.0 + coarse_delta * 0.9 + fine_delta - edge_burn * 1.25
+
+        paper_im = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8), mode="RGB")
+        draw = ImageDraw.Draw(paper_im)
+        # Subtle vintage drafting margin rule
+        draw.rectangle([54, 48, w - 54, h - 48], outline=(196, 184, 162), width=1)
+        paper_im.save(paper_path, format="PNG")
+        print("[textures] Generated paper_archival.png")
+
+    # 2. dossier_photo_cloud.png (960x680 RGBA): Halftone grayscale print in cream border + baked shadow
+    dossier_path = tex_out / "dossier_photo_cloud.png"
+    twoshot = refs_out / "ananya_acharya_twoshot.png"
+    if twoshot.is_file() and not dossier_path.is_file():
+        with Image.open(twoshot) as src:
+            bw = ImageOps.grayscale(src.convert("RGB"))
+            bw = ImageEnhance.Contrast(bw).enhance(1.38)
+            bw = ImageEnhance.Brightness(bw).enhance(0.92)
+            # Subtle warm archival sepia tint + print dot grain
+            sepia = ImageOps.colorize(bw, black="#1B1613", white="#EAE0CE").convert("RGB")
+            photo = ImageOps.fit(sepia, (876, 592), method=Image.Resampling.LANCZOS)
+
+        card = Image.new("RGBA", (916, 632), (250, 247, 240, 255))
+        card.paste(photo, (20, 20))
+        d_card = ImageDraw.Draw(card)
+        d_card.rectangle([0, 0, 915, 631], outline=(188, 176, 156, 255), width=2)
+
+        canvas = Image.new("RGBA", (960, 680), (0, 0, 0, 0))
+        canvas.paste(card, (22, 16), card)
+        shadowed = _bake_drop_shadow(canvas, offset=(0, 14), radius=14, opacity=0.45)
+        shadowed.save(dossier_path, format="PNG")
+        print("[textures] Generated dossier_photo_cloud.png")
+
+    # 3. Painted brush strokes
+    gold_path = tex_out / "brush_gold.png"
+    if not gold_path.is_file():
+        _synth_brush_stroke(820, 130, rgb=(217, 119, 6), highlight_rgb=(251, 191, 36), seed=21).save(
+            gold_path, format="PNG"
+        )
+        print("[textures] Generated brush_gold.png")
+
+    crimson_path = tex_out / "brush_crimson.png"
+    if not crimson_path.is_file():
+        _synth_brush_stroke(820, 110, rgb=(153, 27, 27), highlight_rgb=(239, 68, 68), seed=33).save(
+            crimson_path, format="PNG"
+        )
+        print("[textures] Generated brush_crimson.png")
+
+    # 4. Supersampled double-loop red fountain-pen ink circle (540x220 RGBA)
+    circle_path = tex_out / "ink_circle_red.png"
+    if not circle_path.is_file():
+        sw, sh = 1080, 440
+        ink = Image.new("RGBA", (sw, sh), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(ink)
+        pts = []
+        steps = 260
+        for i in range(steps):
+            ang = -0.35 + (i / (steps - 1)) * (2.32 * math.pi)
+            r_mod = 1.0 + 0.04 * math.sin(ang * 2.1) - 0.03 * (i / steps)
+            rx = sw * 0.42 * r_mod
+            ry = sh * 0.37 * (1.0 + 0.05 * math.cos(ang * 1.7))
+            px = sw * 0.50 + rx * math.cos(ang) + (i / steps - 0.5) * 14.0
+            py = sh * 0.50 + ry * math.sin(ang) + math.sin(ang * 3.0) * 5.0
+            pts.append((px, py))
+        for j in range(len(pts) - 1):
+            w_stroke = 10 if (30 < j < 190) else 7
+            draw.line([pts[j], pts[j + 1]], fill=(185, 28, 28, 238), width=w_stroke)
+        ink_small = ink.resize((540, 220), Image.Resampling.LANCZOS)
+        ink_small.save(circle_path, format="PNG")
+        print("[textures] Generated ink_circle_red.png")
+
+    # 5. Organic Kodak optical film-burn light leaks (amber + gold, 1920x1080 RGBA)
+    for fname, c_core, c_edge, seed in [
+        ("light_leak_amber.png", (255, 214, 153), (225, 82, 24), 51),
+        ("light_leak_gold.png", (255, 244, 196), (245, 158, 11), 79),
+    ]:
+        lpath = tex_out / fname
+        if not lpath.is_file():
+            w, h = 960, 540
+            yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+            nx = xx / w
+            ny = yy / h
+            # Three soft asymmetric optical bokeh/flare lobes
+            if "amber" in fname:
+                lobe1 = np.exp(-(((nx - 0.22) / 0.24) ** 2 + ((ny - 0.52) / 0.65) ** 2))
+                lobe2 = 0.85 * np.exp(-(((nx - 0.78) / 0.22) ** 2 + ((ny - 0.44) / 0.55) ** 2))
+                lobe3 = 0.65 * np.exp(-(((nx - 0.46) / 0.34) ** 2 + ((ny - 0.35) / 0.48) ** 2))
+            else:
+                lobe1 = np.exp(-(((nx - 0.50) / 0.34) ** 2 + ((ny - 0.48) / 0.52) ** 2))
+                lobe2 = 0.75 * np.exp(-(((nx - 0.18) / 0.26) ** 2 + ((ny - 0.25) / 0.44) ** 2))
+                lobe3 = 0.70 * np.exp(-(((nx - 0.84) / 0.24) ** 2 + ((ny - 0.72) / 0.48) ** 2))
+
+            field = np.clip(lobe1 + lobe2 * 0.85 + lobe3 * 0.75, 0.0, 1.35)
+            intensity = np.clip(field / 1.35, 0.0, 1.0)
+            arr = np.zeros((h, w, 4), dtype=np.uint8)
+            for ci in range(3):
+                col = c_edge[ci] * (1.0 - intensity) + c_core[ci] * intensity
+                arr[:, :, ci] = np.clip(col, 0, 255).astype(np.uint8)
+            arr[:, :, 3] = np.clip((intensity ** 1.15) * 235.0, 0, 255).astype(np.uint8)
+            Image.fromarray(arr, mode="RGBA").resize((1920, 1080), Image.Resampling.BICUBIC).save(lpath, format="PNG")
+            print(f"[textures] Generated {fname}")
+
+    # 6. 35mm fine film grain + soft optical corner vignette overlay (1920x1080 RGBA)
+    grain_path = tex_out / "film_grain_overlay.png"
+    if not grain_path.is_file():
+        w, h = 1920, 1080
+        rng = np.random.default_rng(35)
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        dx = (xx - w * 0.5) / (w * 0.5)
+        dy = (yy - h * 0.5) / (h * 0.5)
+        r2 = dx * dx + dy * dy
+        vignette_a = np.clip((r2 - 0.58) * 95.0, 0.0, 82.0)
+
+        speckle = rng.normal(0.0, 1.0, size=(h, w)).astype(np.float32)
+        arr = np.zeros((h, w, 4), dtype=np.uint8)
+        grain_luma = np.where(speckle > 0.0, 230.0, 12.0) * np.where(vignette_a > 24.0, 0.35, 1.0)
+        arr[:, :, 0] = grain_luma.astype(np.uint8)
+        arr[:, :, 1] = grain_luma.astype(np.uint8)
+        arr[:, :, 2] = grain_luma.astype(np.uint8)
+        grain_a = np.clip(np.abs(speckle) * 7.5, 0.0, 16.0)
+        arr[:, :, 3] = np.clip(np.maximum(grain_a, vignette_a), 0, 110).astype(np.uint8)
+        Image.fromarray(arr, mode="RGBA").save(grain_path, format="PNG")
+        print("[textures] Generated film_grain_overlay.png")
+
+
+def _chunk_turn_words(words_raw: list[str]) -> list[list[str]]:
+    """Break a turn into punchy 2-5 word cinema caption phrases honoring natural punctuation."""
+    total = len(words_raw)
+    if total <= 5:
+        return [words_raw]
+
+    phrases: list[list[str]] = []
+    cur: list[str] = []
+    for idx, w in enumerate(words_raw):
+        cur.append(w)
+        remaining = total - (idx + 1)
+        clean = w.replace("*", "")
+        ends_strong = clean.endswith((".", "!", "?", "—"))
+        ends_comma = clean.endswith(",") and len(cur) >= 3
+        if (len(cur) >= 4 or (len(cur) >= 2 and (ends_strong or ends_comma))) and remaining >= 2:
+            phrases.append(cur)
+            cur = []
+    if cur:
+        if phrases and len(cur) == 1 and len(phrases[-1]) <= 4:
+            phrases[-1].extend(cur)
+        else:
+            phrases.append(cur)
+    return phrases
+
+
 def _split_words_into_captions(
     turns: list[dict[str, Any]],
     align_turns: list[dict[str, Any]],
     fallback_dur: float,
 ) -> list[dict[str, Any]]:
-    """Expand aligned speech turn ranges into crisp word-level Caption entries."""
+    """Expand aligned speech turn ranges into crisp 2-5 word phrase-indexed Caption entries."""
     captions: list[dict[str, Any]] = []
     n_turns = len(turns)
+    global_phrase_idx = 0
+
     for idx, turn in enumerate(turns):
         if idx < len(align_turns):
             start_s = float(align_turns[idx].get("start_sec", idx * fallback_dur / max(1, n_turns)))
@@ -489,33 +628,42 @@ def _split_words_into_captions(
         if not words_raw:
             continue
 
+        phrases = _chunk_turn_words(words_raw)
+        flat_words = [w for ph in phrases for w in ph]
         span_ms = max(250.0, (end_s - start_s) * 1000.0)
-        weights = [max(1.5, float(len(re.sub(r"[^A-Za-z0-9]", "", w)))) for w in words_raw]
+        weights = [max(1.5, float(len(re.sub(r"[^A-Za-z0-9]", "", w)))) for w in flat_words]
         total_w = sum(weights)
 
         cur_ms = start_s * 1000.0
-        for wi, (w_raw, wt) in enumerate(zip(words_raw, weights)):
-            is_hl = "*" in w_raw
-            clean = w_raw.replace("*", "")
-            word_ms = span_ms * (wt / total_w)
-            w_start = int(round(cur_ms))
-            w_end = int(round(cur_ms + word_ms))
-            captions.append(
-                {
-                    "text": (" " + clean) if captions else clean,
-                    "display": clean,
-                    "highlight": is_hl,
-                    "speaker": turn.get("speaker", ""),
-                    "turnIndex": idx,
-                    "startMs": w_start,
-                    "endMs": max(w_start + 60, w_end),
-                    "timestampMs": w_start + int(word_ms * 0.4),
-                    "confidence": 1.0,
-                    "pageBreakAfter": wi == len(words_raw) - 1,
-                    "toast": turn.get("toast"),
-                }
-            )
-            cur_ms += word_ms
+        w_global = 0
+        for p_local_idx, ph_words in enumerate(phrases):
+            for wi, w_raw in enumerate(ph_words):
+                wt = weights[w_global]
+                w_global += 1
+                is_hl = "*" in w_raw
+                clean = w_raw.replace("*", "")
+                word_ms = span_ms * (wt / total_w)
+                w_start = int(round(cur_ms))
+                w_end = int(round(cur_ms + word_ms))
+                captions.append(
+                    {
+                        "text": (" " + clean) if captions else clean,
+                        "display": clean,
+                        "highlight": is_hl,
+                        "speaker": turn.get("speaker", ""),
+                        "turnIndex": idx,
+                        "phraseIndex": global_phrase_idx,
+                        "phraseLocalIndex": p_local_idx,
+                        "startMs": w_start,
+                        "endMs": max(w_start + 60, w_end),
+                        "timestampMs": w_start + int(word_ms * 0.4),
+                        "confidence": 1.0,
+                        "pageBreakAfter": wi == len(ph_words) - 1,
+                        "toast": turn.get("toast"),
+                    }
+                )
+                cur_ms += word_ms
+            global_phrase_idx += 1
     return captions
 
 
@@ -577,66 +725,79 @@ def prepare_all(force_cutouts: bool = False) -> Path:
     clips_meta = _prepare_clips()
     _prepare_refs()
     _prepare_cutouts(force=force_cutouts)
+    _prepare_textures()
     tts_durs = _prepare_tts()
     _prepare_sfx()
+    prepare_music_and_foley(PUBLIC_DIR)
     dialogue = _load_turn_alignments(clips_meta)
 
     fps = 30
-    bpm = 120
-    frames_per_beat = int(round((60.0 / bpm) * fps))  # 15 frames
-    transition_frames = 12
 
-    def beat_ceil(min_sec: float) -> int:
+    def beat_ceil(min_sec: float, frames_per_beat: int = 15) -> int:
         beats = math.ceil((min_sec * fps) / frames_per_beat)
         return max(4, beats) * frames_per_beat
 
-    # Beat-quantized act durations sized cleanly to TTS + live dialogue + transition overlap
-    act1_f = max(165, beat_ceil(tts_durs["tts_hook"] + 0.55))          # 165-180f (~5.5-6.0s)
-    act2_f = max(210, beat_ceil(tts_durs["tts_trust_gap"] + 0.60 + tts_durs["tts_reveal"] + 0.65))
-    act3_f = max(315, beat_ceil(clips_meta["s06"]["duration_sec"] + 0.40))
-    act4_f = max(360, beat_ceil(clips_meta["s07"]["duration_sec"] + 0.45))
-    act5_f = max(195, beat_ceil(tts_durs["tts_vault"] + 0.60))
-    s09_dur = clips_meta["s09"]["duration_sec"]
-    act6_hook_f = beat_ceil(tts_durs["tts_return"] + 0.25)
-    act6_clip_f = beat_ceil(s09_dur + 0.35)
-    act6_f = act6_hook_f + act6_clip_f
-    act7_f = max(195, beat_ceil(tts_durs["tts_finale"] + 0.80))
+    # Unpredictable chapter-paced cinema durations & varied transitions
+    acts_16x9 = {
+        "act1": 180,
+        "act2": 375,
+        "act2DossierEnd": 114,
+        "act2SilenceEnd": 124,
+        "act3": 315,
+        "act4": 375,
+        "act5": 195,
+        "act6Hook": 135,
+        "act6": 135 + beat_ceil(clips_meta["s09"]["duration_sec"] + 0.35),
+        "act7": 195,
+    }
+    trans_16x9 = {"t12": 12, "t23": 0, "t34": 14, "t45": 10, "t56": 0, "t67": 16}
+
+    acts_short = {
+        "act1": 180,
+        "act2": 210,
+        "act2DossierEnd": 106,
+        "act2SilenceEnd": 116,
+        "act3": 315,
+        "act4": 360,
+        "act6Hook": 60,
+        "act6": 60 + beat_ceil(9.6),
+        "act7": 180,
+    }
+    trans_short = {"t12": 12, "t23": 0, "t34": 14, "t46": 0, "t67": 16}
 
     timeline = {
         "fps": fps,
-        "bpm": bpm,
-        "framesPerBeat": frames_per_beat,
-        "transitionFrames": transition_frames,
         "ttsDurations": tts_durs,
         "clips": clips_meta,
         "dialogue": dialogue,
-        "acts16x9": {
-            "act1": act1_f,
-            "act2": act2_f,
-            "act3": act3_f,
-            "act4": act4_f,
-            "act5": act5_f,
-            "act6Hook": act6_hook_f,
-            "act6": act6_f,
-            "act7": act7_f,
-        },
-        # High-energy 9:16 Vertical Short pacing (~49s net, complete Ananya climax)
-        "actsShort": {
-            "act1": beat_ceil(tts_durs["tts_hook"] + 0.45),
-            "act2": beat_ceil(tts_durs["tts_trust_gap"] + 0.50),
-            "act3": beat_ceil(min(clips_meta["s06"]["duration_sec"], 10.2) + 0.25),
-            "act4": beat_ceil(min(clips_meta["s07"]["duration_sec"], 11.4) + 0.25),
-            "act6Hook": 60,
-            "act6": 60 + beat_ceil(9.6),  # Peak return greet + complete "he came home today!" climax
-            "act7": beat_ceil(tts_durs["tts_finale"] + 0.55),
-        },
+        "acts16x9": acts_16x9,
+        "transitions16x9": trans_16x9,
+        "actsShort": acts_short,
+        "transitionsShort": trans_short,
     }
 
     TIMELINE_OUT.parent.mkdir(parents=True, exist_ok=True)
     TIMELINE_OUT.write_text(json.dumps(timeline, indent=2, ensure_ascii=False), encoding="utf-8")
-    total_16x9 = (act1_f + act2_f + act3_f + act4_f + act5_f + act6_f + act7_f) - 6 * transition_frames
-    s_acts = timeline["actsShort"]
-    total_short = (s_acts["act1"] + s_acts["act2"] + s_acts["act3"] + s_acts["act4"] + s_acts["act6"] + s_acts["act7"]) - 5 * transition_frames
+
+    total_16x9 = (
+        acts_16x9["act1"]
+        + acts_16x9["act2"]
+        + acts_16x9["act3"]
+        + acts_16x9["act4"]
+        + acts_16x9["act5"]
+        + acts_16x9["act6"]
+        + acts_16x9["act7"]
+        - sum(trans_16x9.values())
+    )
+    total_short = (
+        acts_short["act1"]
+        + acts_short["act2"]
+        + acts_short["act3"]
+        + acts_short["act4"]
+        + acts_short["act6"]
+        + acts_short["act7"]
+        - sum(trans_short.values())
+    )
     print(f"[timeline] Wrote {TIMELINE_OUT}")
     print(f"[timeline] 16:9 total={total_16x9} frames ({total_16x9 / fps:.2f}s @ {fps}fps)")
     print(f"[timeline] 9:16 Short total={total_short} frames ({total_short / fps:.2f}s @ {fps}fps)")
@@ -644,7 +805,7 @@ def prepare_all(force_cutouts: bool = False) -> Path:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Prepare Creator Studio cutouts, beats, SFX, and timeline metadata.")
+    parser = argparse.ArgumentParser(description="Prepare Creator Studio cutouts, acoustic score, textures, SFX, and timeline metadata.")
     parser.add_argument("--force-cutouts", action="store_true", help="Re-run rembg human segmentation cutouts")
     args = parser.parse_args()
     prepare_all(force_cutouts=args.force_cutouts)

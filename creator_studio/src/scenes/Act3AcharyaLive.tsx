@@ -2,6 +2,7 @@ import React from 'react';
 import {
   AbsoluteFill,
   Audio,
+  Easing,
   interpolate,
   OffthreadVideo,
   Sequence,
@@ -9,9 +10,14 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
-import {KineticPillCaptions, type WordCaption} from '../components/KineticPillCaptions';
-import {SelectionCalloutPill} from '../components/SelectionCalloutPill';
-import {COLORS} from '../theme';
+import {EditorialCaptions, type WordCaption} from '../components/EditorialCaptions';
+import {COLORS, FONTS} from '../theme';
+
+const PILLARS = [
+  {num: '01', label: 'LISTEN', enterFrame: 138},
+  {num: '02', label: 'REMEMBER', enterFrame: 192},
+  {num: '03', label: 'STAY', enterFrame: 240},
+];
 
 export const Act3AcharyaLive: React.FC<{
   captions: WordCaption[];
@@ -20,17 +26,31 @@ export const Act3AcharyaLive: React.FC<{
   const {durationInFrames, width, height} = useVideoConfig();
   const isVertical = height > width;
 
-  // Subtle Steadicam micro-push so the static tripod shot never feels dead
-  const camScale = interpolate(frame, [0, durationInFrames], [1.0, 1.045], {
-    extrapolateRight: 'clamp',
-  });
+  // 3-Stage Speech-Motivated Camera Punch-Ins (1.02 -> 1.14 on key conviction -> 1.07 settle)
+  const camScale = interpolate(
+    frame,
+    [0, 128, 148, 212, 236, durationInFrames],
+    [1.02, 1.045, 1.145, 1.135, 1.075, 1.09],
+    {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+      easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+    },
+  );
 
   return (
     <AbsoluteFill style={{backgroundColor: COLORS.bg, overflow: 'hidden'}}>
+      {/* Subtle tactile click accents synced to the Swiss margin index */}
+      {PILLARS.map((p) => (
+        <Sequence key={p.num} from={p.enterFrame}>
+          <Audio src={staticFile('sfx/switch.wav')} volume={0.22} />
+        </Sequence>
+      ))}
+
       <AbsoluteFill
         style={{
           transform: `scale(${camScale})`,
-          transformOrigin: isVertical ? '50% 30%' : '50% 42%',
+          transformOrigin: isVertical ? '50% 26%' : '50% 34%',
         }}
       >
         <OffthreadVideo
@@ -39,79 +59,97 @@ export const Act3AcharyaLive: React.FC<{
             width: '100%',
             height: '100%',
             objectFit: 'cover',
-            objectPosition: isVertical ? '50% 24%' : '50% 35%',
+            objectPosition: isVertical ? '50% 24%' : '50% 34%',
           }}
         />
       </AbsoluteFill>
 
-      {/* Bottom dark gradient scrim for effortless caption legibility */}
-      <AbsoluteFill
-        style={{
-          background:
-            'linear-gradient(to bottom, rgba(0,0,0,0.30) 0%, transparent 25%, transparent 62%, rgba(6,4,3,0.82) 100%)',
-          pointerEvents: 'none',
-        }}
-      />
-
-      {/* Beat-Timed Selection-Handle Pill Callouts synced to "I listen, I remember, and I stay" */}
-      <Sequence from={138}>
-        <Audio src={staticFile('sfx/mouse-click.wav')} volume={0.55} />
-      </Sequence>
-      <Sequence from={192}>
-        <Audio src={staticFile('sfx/mouse-click.wav')} volume={0.55} />
-      </Sequence>
-      <Sequence from={240}>
-        <Audio src={staticFile('sfx/mouse-click.wav')} volume={0.55} />
-      </Sequence>
-
-      <div
-        style={{
-          position: 'absolute',
-          top: isVertical ? 210 : 126,
-          right: isVertical ? 48 : 66,
-          left: isVertical ? 48 : undefined,
-          display: 'flex',
-          flexDirection: isVertical ? 'row' : 'column',
-          flexWrap: 'wrap',
-          justifyContent: isVertical ? 'center' : 'flex-start',
-          alignItems: isVertical ? 'center' : 'flex-end',
-          gap: isVertical ? 14 : 18,
-          zIndex: 25,
-        }}
-      >
-        {frame >= 138 && (
-          <SelectionCalloutPill
-            enterFrame={138}
-            text="I LISTEN"
-            sublabel="ZERO RUSH"
-            accentColor={COLORS.saffron}
-            showCursor={!isVertical}
-            isVertical={isVertical}
+      {/* Soft top-right corner gradient when index items enter (zero bordered boxes) */}
+      {frame >= 134 && (
+        <>
+          <div
+            style={{
+              position: 'absolute',
+              top: 0,
+              right: 0,
+              width: isVertical ? '72%' : '36%',
+              height: isVertical ? '38%' : '38%',
+              background:
+                'radial-gradient(ellipse at 92% 12%, rgba(5,4,3,0.68) 0%, rgba(5,4,3,0.28) 54%, transparent 82%)',
+              pointerEvents: 'none',
+              zIndex: 22,
+            }}
           />
-        )}
-        {frame >= 192 && (
-          <SelectionCalloutPill
-            enterFrame={192}
-            text="I REMEMBER"
-            sublabel="ON-DEVICE VAULT"
-            accentColor={COLORS.saffronBright}
-            showCursor={!isVertical}
-            isVertical={isVertical}
-          />
-        )}
-        {frame >= 240 && (
-          <SelectionCalloutPill
-            enterFrame={240}
-            text="I STAY"
-            sublabel="24×7 PRESENCE"
-            accentColor={COLORS.emerald}
-            showCursor
-            isVertical={isVertical}
-          />
-        )}
-      </div>
+          <div
+            style={{
+              position: 'absolute',
+              top: isVertical ? 148 : 64,
+              right: isVertical ? 54 : 74,
+              paddingLeft: 18,
+              borderLeft: '2px solid rgba(251, 191, 36, 0.65)',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'flex-start',
+              gap: isVertical ? 10 : 14,
+              pointerEvents: 'none',
+              zIndex: 24,
+            }}
+          >
+          {PILLARS.map((item) => {
+            if (frame < item.enterFrame) return null;
+            const localF = frame - item.enterFrame;
+            const yShift = interpolate(localF, [0, 14], [100, 0], {
+              extrapolateLeft: 'clamp',
+              extrapolateRight: 'clamp',
+              easing: Easing.bezier(0.16, 1, 0.3, 1),
+            });
+            const op = interpolate(localF, [0, 10], [0, 1], {extrapolateRight: 'clamp'});
+            const isNewest =
+              frame >= item.enterFrame &&
+              (item.num === '03' || frame < PILLARS[PILLARS.indexOf(item) + 1].enterFrame);
 
-      <KineticPillCaptions captions={captions} />
+            return (
+              <div key={item.num} style={{overflow: 'hidden', opacity: op}}>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'baseline',
+                    gap: 10,
+                    transform: `translateY(${yShift}%)`,
+                    textShadow: '0 3px 14px rgba(0, 0, 0, 0.92)',
+                  }}
+                >
+                  <span
+                    style={{
+                      fontFamily: FONTS.mono,
+                      fontSize: isVertical ? 14 : 13,
+                      fontWeight: 700,
+                      color: COLORS.saffronBright,
+                    }}
+                  >
+                    {item.num}
+                  </span>
+                  <span
+                    style={{
+                      fontFamily: FONTS.serif,
+                      fontStyle: 'italic',
+                      fontWeight: 700,
+                      fontSize: isVertical ? 32 : 34,
+                      color: isNewest ? '#FFFFFF' : 'rgba(250, 244, 236, 0.72)',
+                      letterSpacing: '0.02em',
+                    }}
+                  >
+                    {item.label}
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+          </div>
+        </>
+      )}
+
+      <EditorialCaptions captions={captions} />
     </AbsoluteFill>
   );
 };

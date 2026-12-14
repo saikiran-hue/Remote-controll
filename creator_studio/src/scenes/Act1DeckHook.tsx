@@ -7,275 +7,292 @@ import {
   interpolate,
   OffthreadVideo,
   Sequence,
-  spring,
   staticFile,
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
-import {BackdropBlueprint} from '../components/BackdropBlueprint';
-import {DepthSandwichHero} from '../components/DepthSandwichHero';
-import {COLORS, FONTS, SPRING_SNAPPY} from '../theme';
+import {BrushHighlight} from '../components/BrushHighlight';
+import {COLORS, FONTS} from '../theme';
 
 export const Act1DeckHook: React.FC = () => {
   const frame = useCurrentFrame();
-  const {fps, durationInFrames, width, height} = useVideoConfig();
+  const {durationInFrames, width, height} = useVideoConfig();
   const isVertical = height > width;
 
-  // Phase 1 (0..62f): 3D Fanned Card Deck Hook -> Zoom through center card bezel into Phase 2
-  const zoomStart = 50;
-  const zoomEnd = 68;
-  const zoomT = interpolate(frame, [zoomStart, zoomEnd], [0, 1], {
+  // Phase 1 (0..82f): Cold-Open Full-Bleed Moving Pilgrims + Rolling Counter & Marigold Brush
+  const smashFrame = 80;
+  const isPortraitPhase = frame >= smashFrame;
+
+  const crowdScale = interpolate(frame, [0, smashFrame], [1.0, 1.13], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
-    easing: Easing.bezier(0.76, 0, 0.24, 1),
+    easing: Easing.bezier(0.25, 0.1, 0.25, 1),
   });
 
-  const deckEntrance = spring({frame, fps, config: SPRING_SNAPPY});
-  const leftFan = spring({frame: Math.max(0, frame - 6), fps, config: SPRING_SNAPPY});
-  const rightFan = spring({frame: Math.max(0, frame - 10), fps, config: SPRING_SNAPPY});
+  const counterNum = Math.round(
+    interpolate(frame, [4, 52], [1200, 10000], {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+      easing: Easing.bezier(0.16, 1, 0.3, 1),
+    }),
+  );
 
-  const centerScale = interpolate(zoomT, [0, 1], [0.92 + 0.08 * deckEntrance, 3.3]);
-  const sideFlyOut = interpolate(zoomT, [0, 1], [0, isVertical ? 540 : 880]);
-  const deckLayerOp = interpolate(frame, [62, 70], [1, 0], {
+  const hookReveal = interpolate(frame, [2, 16], [100, 0], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+    easing: Easing.bezier(0.16, 1, 0.3, 1),
+  });
+
+  // Flash optical light leak right across shutter smash frame 76..86
+  const flashOp = interpolate(frame, [76, 80, 86], [0, 0.92, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
 
-  const cardW = isVertical ? Math.round(width * 0.56) : Math.round(width * 0.29);
-  const cardH = Math.round(cardW * (isVertical ? 1.25 : 0.72));
-  const fanX = isVertical ? Math.round(width * 0.23) : Math.round(width * 0.26);
+  // Phase 2 (80..end): Pixel-Registered Magazine Cover Rotoscope Behind Acharyaji
+  const p2Frame = Math.max(0, frame - smashFrame);
+  const p2Dur = Math.max(1, durationInFrames - smashFrame);
+  const bgPush = interpolate(p2Frame, [0, p2Dur], [1.0, 1.035], {extrapolateRight: 'clamp'});
+  const fgPush = interpolate(p2Frame, [0, p2Dur], [1.0, 1.062], {extrapolateRight: 'clamp'});
+
+  const headlineReveal = interpolate(p2Frame, [2, 18], [105, 0], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+    easing: Easing.bezier(0.16, 1, 0.3, 1),
+  });
+  const subReveal = interpolate(p2Frame, [8, 22], [105, 0], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+    easing: Easing.bezier(0.16, 1, 0.3, 1),
+  });
 
   return (
     <AbsoluteFill style={{backgroundColor: COLORS.bg, overflow: 'hidden'}}>
-      {/* Narration + Beat SFX */}
       <Sequence from={4}>
         <Audio src={staticFile('tts/tts_hook.wav')} volume={1} />
       </Sequence>
-      <Audio src={staticFile('sfx/sub_impact.wav')} volume={0.7} />
-      <Sequence from={8}>
-        <Audio src={staticFile('sfx/mouse-click.wav')} volume={0.5} />
-      </Sequence>
-      <Sequence from={50}>
-        <Audio src={staticFile('sfx/whoosh.wav')} volume={0.75} />
-      </Sequence>
-      <Sequence from={62}>
-        <Audio src={staticFile('sfx/sub_impact.wav')} volume={0.6} />
+      <Sequence from={78}>
+        <Audio src={staticFile('sfx/shutter-old.wav')} volume={0.62} />
       </Sequence>
 
-      {/* PHASE 2: Rotoscoped Depth Sandwich Behind Acharyaji Cutout (60f..end) */}
-      {frame >= 56 && (
-        <Sequence from={56} durationInFrames={Math.max(1, durationInFrames - 56)}>
-          <DepthSandwichHero
-            bgVideo="clips/s02.mp4"
-            fgCutoutImage="cutouts/acharya_closeup_fg.png"
-            eyebrow="KASHI DARSHAN REALITY"
-            topLine="10,000 PILGRIMS"
-            bottomLine="3 SECONDS EACH"
-            accentColor={COLORS.saffron}
-            objectPosition="50% 25%"
-          />
-        </Sequence>
-      )}
-
-      {/* PHASE 1: 3D Fanned Card Deck Hook over Moving B-Roll + Blueprint Grid */}
-      {deckLayerOp > 0.01 && (
-        <AbsoluteFill style={{opacity: deckLayerOp}}>
-          <BackdropBlueprint tint="saffron" />
-          <AbsoluteFill style={{opacity: 0.28}}>
+      {/* PHASE 1: Vivid Cold-Open Kashi Footsteps */}
+      {!isPortraitPhase && (
+        <AbsoluteFill>
+          <AbsoluteFill
+            style={{
+              transform: `scale(${crowdScale})`,
+              transformOrigin: '50% 48%',
+            }}
+          >
             <OffthreadVideo
               src={staticFile('clips/s02.mp4')}
               muted
               style={{width: '100%', height: '100%', objectFit: 'cover'}}
             />
           </AbsoluteFill>
+
+          {/* Soft bottom cinema contrast gradient (no heavy wall) */}
           <AbsoluteFill
             style={{
               background:
-                'radial-gradient(circle at 50% 48%, rgba(245,158,11,0.12) 0%, rgba(8,5,4,0.82) 72%)',
+                'linear-gradient(to top, rgba(6,4,3,0.78) 0%, rgba(6,4,3,0.22) 48%, rgba(6,4,3,0.34) 100%)',
+              pointerEvents: 'none',
             }}
           />
 
-          {/* Top Kinetic Hook Header */}
+          {/* Baseline-Masked Large Editorial Number + Brushed Subhead */}
           <div
             style={{
               position: 'absolute',
-              top: isVertical ? height * 0.14 : 68,
-              left: 0,
-              right: 0,
+              left: isVertical ? 56 : 110,
+              right: isVertical ? 56 : 110,
+              bottom: isVertical ? 260 : 118,
               display: 'flex',
               flexDirection: 'column',
-              alignItems: 'center',
-              opacity: interpolate(zoomT, [0, 0.35], [1, 0], {extrapolateRight: 'clamp'}),
-              scale: String(0.9 + 0.1 * deckEntrance),
+              alignItems: isVertical ? 'center' : 'flex-start',
+              pointerEvents: 'none',
             }}
           >
-            <div
-              style={{
-                fontFamily: FONTS.mono,
-                fontSize: isVertical ? 16 : 17,
-                letterSpacing: '0.24em',
-                color: COLORS.saffron,
-                textTransform: 'uppercase',
-                marginBottom: 8,
-              }}
-            >
-              EVERY DAWN AT VARANASI
-            </div>
-            <div
-              style={{
-                fontFamily: FONTS.display,
-                fontSize: isVertical ? 64 : 74,
-                lineHeight: 0.96,
-                letterSpacing: '0.02em',
-                color: COLORS.cream,
-                textAlign: 'center',
-                textTransform: 'uppercase',
-              }}
-            >
-              PRESENCE <span style={{color: COLORS.saffron, textShadow: `0 0 28px ${COLORS.saffron}`}}>AT SCALE</span>
-            </div>
-          </div>
-
-          {/* 3D Perspective Fanned Deck */}
-          <AbsoluteFill
-            style={{
-              justifyContent: 'center',
-              alignItems: 'center',
-              perspective: 1400,
-              paddingTop: isVertical ? 120 : 80,
-            }}
-          >
-            {/* Left Fanned Card */}
-            <div
-              style={{
-                position: 'absolute',
-                width: cardW,
-                height: cardH,
-                borderRadius: 24,
-                overflow: 'hidden',
-                backgroundColor: '#090604',
-                border: '1.5px solid rgba(239, 68, 68, 0.55)',
-                boxShadow: '0 24px 60px rgba(0,0,0,0.75)',
-                transform: `translateX(${-fanX * leftFan - sideFlyOut}px) translateY(22px) rotateZ(-9deg) rotateY(16deg) scale(0.92)`,
-                opacity: leftFan,
-              }}
-            >
-              <Img
-                src={staticFile('refs/temple_dawn_corridor.png')}
-                style={{width: '100%', height: '100%', objectFit: 'cover', opacity: 0.80}}
-              />
+            <div style={{overflow: 'hidden'}}>
               <div
                 style={{
-                  position: 'absolute',
-                  bottom: 16,
-                  left: 16,
-                  padding: '6px 14px',
-                  borderRadius: 999,
-                  backgroundColor: 'rgba(239, 68, 68, 0.92)',
-                  fontFamily: FONTS.mono,
-                  fontSize: 14,
-                  fontWeight: 700,
-                  color: '#fff',
+                  fontFamily: FONTS.display,
+                  fontSize: isVertical ? 128 : 158,
+                  lineHeight: 0.92,
+                  color: COLORS.cream,
+                  letterSpacing: '0.015em',
+                  fontVariantNumeric: 'tabular-nums',
+                  transform: `translateY(${hookReveal}%)`,
+                  textShadow: '0 8px 34px rgba(0,0,0,0.88)',
                 }}
               >
-                3s PER PILGRIM
+                {counterNum.toLocaleString('en-US')}
               </div>
             </div>
 
-            {/* Right Fanned Card */}
-            <div
-              style={{
-                position: 'absolute',
-                width: cardW,
-                height: cardH,
-                borderRadius: 24,
-                overflow: 'hidden',
-                backgroundColor: '#090604',
-                border: '1.5px solid rgba(16, 185, 129, 0.55)',
-                boxShadow: '0 24px 60px rgba(0,0,0,0.75)',
-                transform: `translateX(${fanX * rightFan + sideFlyOut}px) translateY(22px) rotateZ(9deg) rotateY(-16deg) scale(0.92)`,
-                opacity: rightFan,
-              }}
-            >
-              <Img
-                src={staticFile('refs/edge_sanctuary_unit.png')}
-                style={{width: '100%', height: '100%', objectFit: 'cover', opacity: 0.80}}
-              />
-              <div
-                style={{
-                  position: 'absolute',
-                  bottom: 16,
-                  right: 16,
-                  padding: '6px 14px',
-                  borderRadius: 999,
-                  backgroundColor: 'rgba(16, 185, 129, 0.92)',
-                  fontFamily: FONTS.mono,
-                  fontSize: 14,
-                  fontWeight: 700,
-                  color: '#041E15',
-                }}
-              >
-                ZERO CLOUD
-              </div>
-            </div>
-
-            {/* Center Hero Card (Camera Zooms Straight Through This Card) */}
             <div
               style={{
                 position: 'relative',
-                width: Math.round(cardW * 1.12),
-                height: Math.round(cardH * 1.12),
-                borderRadius: 28,
+                marginTop: 8,
                 overflow: 'hidden',
-                border: `2px solid ${COLORS.saffron}`,
-                boxShadow: `0 30px 90px rgba(0,0,0,0.9), 0 0 42px rgba(245, 158, 11, 0.35)`,
-                transform: `scale(${centerScale})`,
-                zIndex: 5,
+                padding: '6px 16px 8px 0px',
               }}
             >
-              <Img
-                src={staticFile('refs/acharya_closeup.png')}
-                style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 25%'}}
-              />
-              <div
+              <BrushHighlight
+                enterFrame={10}
+                durationFrames={16}
+                variant="gold"
                 style={{
                   position: 'absolute',
-                  inset: 0,
-                  background: 'linear-gradient(to top, rgba(8,5,4,0.86) 0%, transparent 55%)',
+                  left: -10,
+                  bottom: 2,
+                  width: isVertical ? 470 : 520,
+                  height: 36,
+                  objectFit: 'fill',
+                  opacity: 0.92,
                 }}
               />
               <div
                 style={{
-                  position: 'absolute',
-                  top: 16,
-                  left: 16,
-                  padding: '6px 14px',
-                  borderRadius: 999,
-                  backgroundColor: COLORS.saffron,
-                  fontFamily: FONTS.mono,
-                  fontSize: 14,
-                  fontWeight: 800,
-                  color: '#1A0E04',
+                  position: 'relative',
+                  fontFamily: FONTS.serif,
+                  fontStyle: 'italic',
+                  fontWeight: 700,
+                  fontSize: isVertical ? 40 : 48,
+                  color: '#FFFFFF',
+                  transform: `translateY(${hookReveal}%)`,
+                  textShadow: '0 4px 16px rgba(0,0,0,0.92)',
                 }}
               >
-                HOLOSPECTRA 4K
-              </div>
-              <div
-                style={{
-                  position: 'absolute',
-                  bottom: 18,
-                  left: 20,
-                  right: 20,
-                  fontFamily: FONTS.display,
-                  fontSize: isVertical ? 32 : 34,
-                  color: COLORS.cream,
-                  letterSpacing: '0.03em',
-                }}
-              >
-                SOVEREIGN ACHARYA
+                footsteps every morning
               </div>
             </div>
+          </div>
+        </AbsoluteFill>
+      )}
+
+      {/* PHASE 2: Pixel-Registered Magazine Portrait Depth Sandwich Behind Acharyaji */}
+      {isPortraitPhase && (
+        <AbsoluteFill>
+          {/* LAYER 1: Real background photo/motion (identical framing with foreground!) */}
+          <AbsoluteFill
+            style={{
+              transform: `scale(${bgPush})`,
+              transformOrigin: isVertical ? '50% 60%' : '50% 28%',
+            }}
+          >
+            <Img
+              src={staticFile(isVertical ? 'refs/temple_dawn_corridor.png' : 'refs/acharya_closeup.png')}
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                objectPosition: isVertical ? '50% 50%' : '50% 25%',
+              }}
+            />
           </AbsoluteFill>
+
+          {/* Subtle top warm darkening scrim so big behind-head text stays sculptural */}
+          <AbsoluteFill
+            style={{
+              background: isVertical
+                ? 'linear-gradient(to bottom, rgba(6,4,3,0.68) 0%, rgba(6,4,3,0.18) 54%, rgba(6,4,3,0.52) 100%)'
+                : 'linear-gradient(to bottom, rgba(6,4,3,0.62) 0%, rgba(6,4,3,0.14) 55%, rgba(6,4,3,0.48) 100%)',
+              pointerEvents: 'none',
+            }}
+          />
+
+          {/* LAYER 2: Editorial Italic Above Crown + Giant Display Type MASKED BEHIND Acharyaji */}
+          <div
+            style={{
+              position: 'absolute',
+              top: isVertical ? Math.round(height * 0.14) : 44,
+              left: 36,
+              right: 36,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              pointerEvents: 'none',
+            }}
+          >
+            <div style={{overflow: 'hidden', marginBottom: 4}}>
+              <div
+                style={{
+                  fontFamily: FONTS.serif,
+                  fontStyle: 'italic',
+                  fontWeight: 700,
+                  fontSize: isVertical ? 38 : 42,
+                  color: COLORS.cream,
+                  textAlign: 'center',
+                  transform: `translateY(${subReveal}%)`,
+                  textShadow: '0 4px 20px rgba(0, 0, 0, 0.94)',
+                }}
+              >
+                Just three fleeting seconds —
+              </div>
+            </div>
+            <div style={{overflow: 'hidden'}}>
+              <div
+                style={{
+                  fontFamily: FONTS.display,
+                  fontSize: isVertical ? 128 : 168,
+                  lineHeight: 0.92,
+                  letterSpacing: '0.02em',
+                  color: COLORS.saffronBright,
+                  textTransform: 'uppercase',
+                  textAlign: 'center',
+                  transform: `translateY(${headlineReveal}%)`,
+                  textShadow: '0 8px 34px rgba(0, 0, 0, 0.88)',
+                }}
+              >
+                AT THE SANCTUM
+              </div>
+            </div>
+          </div>
+
+          {/* LAYER 3: Registered Foreground Acharyaji Cutout (identical scale/origin -> zero ghosting) */}
+          <AbsoluteFill
+            style={{
+              transform: `scale(${fgPush})`,
+              transformOrigin: isVertical ? '50% 88%' : '50% 28%',
+              pointerEvents: 'none',
+            }}
+          >
+            {isVertical ? (
+              <Img
+                src={staticFile('cutouts/acharya_closeup_fg.png')}
+                style={{
+                  position: 'absolute',
+                  bottom: 0,
+                  left: '-14%',
+                  width: '128%',
+                  height: '68%',
+                  objectFit: 'contain',
+                  objectPosition: '50% 100%',
+                }}
+              />
+            ) : (
+              <Img
+                src={staticFile('cutouts/acharya_closeup_fg.png')}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  objectPosition: '50% 25%',
+                }}
+              />
+            )}
+          </AbsoluteFill>
+        </AbsoluteFill>
+      )}
+
+      {/* Optical Gold Film Flash over the Smash Cut */}
+      {flashOp > 0.01 && (
+        <AbsoluteFill style={{opacity: flashOp, pointerEvents: 'none'}}>
+          <Img
+            src={staticFile('textures/light_leak_gold.png')}
+            style={{width: '100%', height: '100%', objectFit: 'cover'}}
+          />
         </AbsoluteFill>
       )}
     </AbsoluteFill>

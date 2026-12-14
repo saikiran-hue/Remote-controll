@@ -43,3 +43,6 @@ creator_studio/public/refs/
 creator_studio/public/cutouts/
 creator_studio/public/tts/
 creator_studio/public/sfx/
+creator_studio/public/textures/
+!creator_studio/public/music/
+!creator_studio/public/music/*.mp3

@@ -142,24 +142,26 @@ This repo bundles `flow_4k_pack/varanasi/` (all 6 pre-rendered `1920x1080` refer
        --out outputs/holospectra_varanasi_flow_4k_master.mp4
      ```
 
-### 7. Creator-Grade Remotion Motion Studio (`16:9` 4K & `9:16` Shorts, Beat-Synced + Subject-Masked)
-Eliminate static title slides with continuous motion-design compositions in [`creator_studio/`](creator_studio/) — featuring 3D fanned card decks, zoom-through bezels, `rembg` rotoscoped text depth sandwiches, overlapping comparison split cards, AE-style selection-handle callout pills, SVG orbital vault networks, word-by-word kinetic pill captions, `120 BPM` beat-ducked audio, and directional whip-blur transitions.
+### 7. Creator-Grade Remotion Motion Studio (`16:9` 4K & `9:16` Shorts — V2 Documentary Retention Edition)
+Eliminate flat title slides and 2010 CSS UI overlays with theatrical motion-design compositions in [`creator_studio/`](creator_studio/) — featuring 85%+ full-bleed footage, pre-baked organic paper/brush/ink/35mm-grain/light-leak textures (`zero` runtime CSS blur/shadow filters), `rembg` rotoscoped text depth sandwiches, a tactile archival dossier interrupt, dynamic `2.39:1` anamorphic reveal/finale bars, thin gold SVG hardware leader lines, boxless 2–5 word `EditorialCaptions`, a 6-movement acoustic orchestral score (`creator_studio/public/music/*.mp3`) with punctuated silence drops, and varied non-repeating transitions (`paperSlideUp`, hard cuts, amber/gold `opticalFilmBurn`, and `zoomThroughCut`).
 
 Bundled motion-design agent skills live under `.agents/skills/` (`remotion-best-practices`, `remotion-markup`, `remotion-captions`, `remotion-render`, `beat-sync-editing`, `remotion-video`, `motion-art-direction`, `animation-principles`, `shot-composition`, and `creative-edits-director`).
 
-1. **Install Python + Node Creator Studio dependencies**:
+1. **Install Python, Node, and optional FluidSynth soundfont dependencies**:
    ```bash
+   sudo apt-get install -y fluidsynth fluid-soundfont-gm   # Optional: FluidR3_GM orchestral synthesis (built-in NumPy fallback if absent)
    pip install -r requirements-creator.txt
    cd creator_studio && npm install && cd ..
    ```
-2. **Prepare foreground cutouts, `120 BPM` beat bed, SFX, and `timeline.json`** (`$0.00` API spend; automatically prioritizes true `4K` Google Flow clips placed in `flow_4k_pack/varanasi/flow_clips/` over cached clips or Ken Burns proxies):
+2. **Prepare organic textures, foreground cutouts, 6-movement score, SFX, and `timeline.json`** (`$0.00` API spend; invokes [`src/compose_cinema_score.py`](src/compose_cinema_score.py) and automatically prioritizes true `4K` Google Flow clips placed in `flow_4k_pack/varanasi/flow_clips/` over cached clips or Ken Burns proxies):
    ```bash
    python -m src.prepare_creator_assets
    ```
 3. **Preview live or render `16:9` / `4K` / `9:16` Shorts**:
    ```bash
    cd creator_studio
-   npm run studio        # Live 60fps interactive timeline preview
+   npm run typecheck     # Verify TypeScript strict types
+   npm run studio        # Live interactive timeline preview
    npm run render:16x9   # Renders ../outputs/holospectra_creator_edit_16x9.mp4
    npm run render:4k     # Renders 3840x2160 4K master (--scale=2)
    npm run render:short  # Renders 1080x1920 vertical Short/Reel

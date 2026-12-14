@@ -12,362 +12,311 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
-import {BackdropBlueprint} from '../components/BackdropBlueprint';
-import {SelectionCalloutPill} from '../components/SelectionCalloutPill';
-import {COLORS, FONTS, SPRING_HERO, SPRING_SNAPPY} from '../theme';
+import {BrushHighlight, InkCircle} from '../components/BrushHighlight';
+import {COLORS, FONTS, SPRING_SNAPPY} from '../theme';
 
 export const Act2SplitCompare: React.FC<{
   mode?: 'full' | 'short';
-  revealStartFrame?: number;
-}> = ({mode = 'full', revealStartFrame = 108}) => {
+  dossierEnd?: number;
+  silenceEnd?: number;
+}> = ({mode = 'full', dossierEnd = 114, silenceEnd = 124}) => {
   const frame = useCurrentFrame();
-  const {fps, width, height} = useVideoConfig();
+  const {fps, durationInFrames, width, height} = useVideoConfig();
   const isVertical = height > width;
 
-  const badCardEnter = spring({frame, fps, config: SPRING_SNAPPY});
-  const goodCardEnter = spring({
-    frame: Math.max(0, frame - (mode === 'short' ? 18 : 26)),
+  const isDossier = frame < dossierEnd;
+  const isSilence = frame >= dossierEnd && frame < silenceEnd;
+  const isReveal = frame >= silenceEnd;
+
+  // Phase A (Dossier): Crisp tactile paper reveal
+  const cardSpring = spring({
+    frame: Math.max(0, frame - 4),
     fps,
-    config: SPRING_HERO,
+    config: SPRING_SNAPPY,
   });
+  const cardScale = interpolate(cardSpring, [0, 1], [0.92, 1]);
+  const cardRot = isVertical ? -1.4 : -2.4;
 
-  // Push hero card to dominance on reveal beat
-  const heroFocus = interpolate(frame, [revealStartFrame - 8, revealStartFrame + 16], [0, 1], {
+  const revealF = Math.max(0, frame - silenceEnd);
+  const ruleW = interpolate(revealF, [8, 28], [0, isVertical ? 90 : 120], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: Easing.bezier(0.16, 1, 0.3, 1),
   });
-
-  // Live animated counter on Sanctuary card (counts 4,820 KB -> 0.0 KB SENT TO CLOUD)
-  const cloudKb = interpolate(frame, [28, 74], [4820, 0], {
+  const titleSlide = interpolate(revealF, [6, 22], [100, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: Easing.bezier(0.16, 1, 0.3, 1),
   });
-
-  // Warning X badge stamp at beat 2 (~frame 32)
-  const stampPop = spring({frame: Math.max(0, frame - 32), fps, config: SPRING_SNAPPY});
-  const stampScale = interpolate(stampPop, [0, 1], [1.9, 1]);
-
-  const cardW = isVertical ? Math.round(width * 0.84) : Math.round(width * 0.43);
-  const cardH = isVertical ? Math.round(height * 0.31) : Math.round(height * 0.56);
 
   return (
-    <AbsoluteFill style={{backgroundColor: COLORS.bg, overflow: 'hidden'}}>
-      {/* Narration Tracks */}
-      <Sequence from={4}>
+    <AbsoluteFill style={{backgroundColor: '#040302', overflow: 'hidden'}}>
+      {/* Phase A Audio: Paper Turn + Trust Gap TTS + Crimson Redaction + Tape Stop before silence */}
+      <Sequence from={0}>
+        <Audio src={staticFile('sfx/page-turn.wav')} volume={0.58} />
+      </Sequence>
+      <Sequence from={3}>
         <Audio src={staticFile('tts/tts_trust_gap.wav')} volume={1} />
       </Sequence>
+      <Sequence from={32}>
+        <Audio src={staticFile('sfx/shutter-modern.wav')} volume={0.5} />
+      </Sequence>
+      <Sequence from={Math.max(0, dossierEnd - 6)}>
+        <Audio src={staticFile('sfx/tape_stop.wav')} volume={0.65} />
+      </Sequence>
+
+      {/* Phase B Audio: Deep Cinema Boom + Reveal Narration (full edit) */}
+      <Sequence from={silenceEnd}>
+        <Audio src={staticFile('sfx/cinema_boom.wav')} volume={0.68} />
+      </Sequence>
       {mode === 'full' && (
-        <Sequence from={revealStartFrame}>
+        <Sequence from={silenceEnd + 2}>
           <Audio src={staticFile('tts/tts_reveal.wav')} volume={1} />
         </Sequence>
       )}
-      <Sequence from={32}>
-        <Audio src={staticFile('sfx/shutter-modern.wav')} volume={0.55} />
-      </Sequence>
-      {mode === 'full' && (
-        <Sequence from={revealStartFrame}>
-          <Audio src={staticFile('sfx/switch.wav')} volume={0.55} />
-        </Sequence>
-      )}
 
-      {/* Living Blueprint + Moving Temple Backdrop */}
-      <BackdropBlueprint tint={heroFocus > 0.5 ? 'saffron' : 'crimson'} />
-      <AbsoluteFill style={{opacity: 0.18}}>
-        <OffthreadVideo
-          src={staticFile('clips/s02.mp4')}
-          muted
-          style={{width: '100%', height: '100%', objectFit: 'cover'}}
-        />
-      </AbsoluteFill>
+      {/* PHASE A (0 .. dossierEnd): Tactile Bright Archival Cream Paper Dossier */}
+      {isDossier && (
+        <AbsoluteFill style={{backgroundColor: '#F3EDE0'}}>
+          <Img
+            src={staticFile('textures/paper_archival.png')}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              transform: `scale(${interpolate(frame, [0, dossierEnd], [1.0, 1.028])})`,
+            }}
+          />
 
-      {/* Top Comparative Header */}
-      <div
-        style={{
-          position: 'absolute',
-          top: isVertical ? 148 : 54,
-          left: 0,
-          right: 0,
-          textAlign: 'center',
-          zIndex: 20,
-        }}
-      >
-        <div
-          style={{
-            fontFamily: FONTS.mono,
-            fontSize: isVertical ? 16 : 18,
-            letterSpacing: '0.22em',
-            color: heroFocus > 0.5 ? COLORS.saffron : COLORS.crimson,
-            textTransform: 'uppercase',
-            marginBottom: 6,
-          }}
-        >
-          THE PRIVACY ARCHITECTURE SHIFT
-        </div>
-        <div
-          style={{
-            fontFamily: FONTS.display,
-            fontSize: isVertical ? 58 : 66,
-            lineHeight: 0.98,
-            color: COLORS.cream,
-            letterSpacing: '0.02em',
-            textTransform: 'uppercase',
-          }}
-        >
-          PUBLIC CLOUD{' '}
-          <span style={{fontFamily: FONTS.serif, fontStyle: 'italic', color: COLORS.saffron, textTransform: 'none'}}>
-            vs.
-          </span>{' '}
-          SANCTUARY VAULT
-        </div>
-      </div>
-
-      {/* Overlapping Dual Split Cards (@Creativeeditss $10 vs $199 Comparison Style) */}
-      <AbsoluteFill
-        style={{
-          justifyContent: 'center',
-          alignItems: 'center',
-          perspective: 1500,
-          paddingTop: isVertical ? 110 : 72,
-        }}
-      >
-        <div
-          style={{
-            position: 'relative',
-            display: 'flex',
-            flexDirection: isVertical ? 'column' : 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: isVertical ? 26 : 0,
-          }}
-        >
-          {/* LEFT / TOP CARD: Generic Cloud AI (Desaturated + Red Warning Reticle) */}
           <div
             style={{
-              position: 'relative',
-              width: cardW,
-              height: cardH,
-              borderRadius: 26,
-              overflow: 'hidden',
-              backgroundColor: '#130D0D',
-              border: '2px solid rgba(239, 68, 68, 0.65)',
-              boxShadow: '0 26px 65px rgba(0, 0, 0, 0.85)',
-              transform: isVertical
-                ? `translateX(${interpolate(heroFocus, [0, 1], [-18, -36])}px) rotateZ(-2.5deg) scale(${0.96 - heroFocus * 0.06})`
-                : `translateX(${interpolate(heroFocus, [0, 1], [34, -20])}px) rotateY(9deg) rotateZ(-2deg) scale(${0.94 - heroFocus * 0.06})`,
-              opacity: interpolate(badCardEnter, [0, 1], [0, 1 - heroFocus * 0.25]),
-              zIndex: 1,
+              position: 'absolute',
+              inset: 0,
+              padding: isVertical ? '160px 64px 120px' : '90px 110px',
+              display: 'flex',
+              flexDirection: isVertical ? 'column' : 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: isVertical ? 54 : 74,
             }}
           >
-            <Img
-              src={staticFile('refs/ananya_acharya_twoshot_gray.png')}
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-              }}
-            />
-            {/* Top-left danger badge */}
+            {/* Archival Halftone Newspaper Photo + Diagonal Crimson Redaction Brush */}
             <div
               style={{
-                position: 'absolute',
-                top: 18,
-                left: 18,
-                padding: '7px 16px',
-                borderRadius: 999,
-                backgroundColor: COLORS.crimson,
-                fontFamily: FONTS.mono,
-                fontSize: 15,
-                fontWeight: 800,
-                color: '#fff',
+                position: 'relative',
+                width: isVertical ? 760 : 760,
+                maxWidth: '94%',
+                transform: `rotate(${cardRot}deg) scale(${cardScale})`,
+                opacity: interpolate(cardSpring, [0, 0.35], [0, 1], {extrapolateRight: 'clamp'}),
               }}
             >
-              GENERIC CLOUD AI
+              <Img
+                src={staticFile('textures/dossier_photo_cloud.png')}
+                style={{width: '100%', height: 'auto', display: 'block'}}
+              />
+
+              {/* Redaction Brush Stroke Slashing Across Print */}
+              <div
+                style={{
+                  position: 'absolute',
+                  left: '14%',
+                  right: '14%',
+                  top: '44%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  transform: 'rotate(-3deg)',
+                }}
+              >
+                <BrushHighlight
+                  enterFrame={32}
+                  durationFrames={12}
+                  variant="crimson"
+                  style={{
+                    width: '100%',
+                    height: isVertical ? 68 : 74,
+                    objectFit: 'fill',
+                  }}
+                />
+                {frame >= 36 && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      fontFamily: FONTS.mono,
+                      fontWeight: 800,
+                      fontSize: isVertical ? 22 : 24,
+                      letterSpacing: '0.18em',
+                      color: '#FAF4EC',
+                      textTransform: 'uppercase',
+                      textShadow: '0 2px 6px rgba(0,0,0,0.45)',
+                    }}
+                  >
+                    EXTERNAL CLOUD UPLOAD
+                  </div>
+                )}
+              </div>
             </div>
 
-            {/* Center Red Reticle + Glossy X Tile */}
+            {/* Right / Bottom Dark Ink Documentary Editorial Copy */}
             <div
               style={{
-                position: 'absolute',
-                inset: 0,
+                maxWidth: isVertical ? 820 : 720,
                 display: 'flex',
                 flexDirection: 'column',
-                justifyContent: 'center',
-                alignItems: 'center',
-                opacity: interpolate(stampPop, [0, 0.3], [0, 1], {extrapolateRight: 'clamp'}),
-                transform: `scale(${stampScale})`,
+                alignItems: isVertical ? 'center' : 'flex-start',
+                textAlign: isVertical ? 'center' : 'left',
               }}
             >
               <div
                 style={{
-                  width: 74,
-                  height: 74,
-                  borderRadius: 20,
-                  background: 'linear-gradient(135deg, #EF4444, #991B1B)',
-                  border: '2px solid rgba(255,255,255,0.65)',
-                  boxShadow: '0 0 36px rgba(239, 68, 68, 0.85)',
-                  display: 'flex',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  fontFamily: FONTS.sans,
-                  fontWeight: 900,
-                  fontSize: 42,
-                  color: '#fff',
+                  fontFamily: FONTS.mono,
+                  fontSize: isVertical ? 16 : 15,
+                  fontWeight: 700,
+                  letterSpacing: '0.22em',
+                  color: '#991B1B',
+                  textTransform: 'uppercase',
+                  marginBottom: 16,
                 }}
               >
-                ✕
+                EXHIBIT 01 // CLOUD ARCHITECTURE
               </div>
+
               <div
                 style={{
-                  marginTop: 14,
-                  padding: '8px 18px',
-                  borderRadius: 12,
-                  backgroundColor: 'rgba(15, 6, 6, 0.88)',
-                  border: '1px solid rgba(239, 68, 68, 0.5)',
-                  fontFamily: FONTS.sans,
+                  fontFamily: FONTS.serif,
+                  fontStyle: 'italic',
                   fontWeight: 700,
-                  fontSize: isVertical ? 19 : 21,
-                  color: '#FCA5A5',
-                  textAlign: 'center',
+                  fontSize: isVertical ? 46 : 52,
+                  lineHeight: 1.15,
+                  color: '#292019',
                 }}
               >
-                Streams Faces & Prayers Externally
+                Sacred words do not belong on a
+              </div>
+
+              <div style={{position: 'relative', display: 'inline-block', marginTop: 10}}>
+                <span
+                  style={{
+                    position: 'relative',
+                    zIndex: 1,
+                    fontFamily: FONTS.display,
+                    fontSize: isVertical ? 76 : 86,
+                    lineHeight: 0.98,
+                    letterSpacing: '0.02em',
+                    color: '#140F0B',
+                    textTransform: 'uppercase',
+                  }}
+                >
+                  distant server.
+                </span>
+                <InkCircle
+                  enterFrame={44}
+                  durationFrames={18}
+                  style={{
+                    position: 'absolute',
+                    left: '-14%',
+                    top: '-32%',
+                    width: '128%',
+                    height: '164%',
+                    objectFit: 'fill',
+                    zIndex: 2,
+                  }}
+                />
               </div>
             </div>
           </div>
+        </AbsoluteFill>
+      )}
 
-          {/* RIGHT / BOTTOM HERO CARD: HoloSpectra Sanctuary (Live Steadicam Video + Counter) */}
-          <div
+      {/* SILENCE DROP BLACKOUT (dossierEnd .. silenceEnd): Complete Visual & Sonic Reset */}
+      {isSilence && <AbsoluteFill style={{backgroundColor: '#040302'}} />}
+
+      {/* PHASE B (silenceEnd .. end): 100% Full-Bleed Anamorphic Sanctuary Reveal */}
+      {isReveal && (
+        <Sequence from={silenceEnd} durationInFrames={Math.max(1, durationInFrames - silenceEnd)}>
+          <AbsoluteFill
             style={{
-              position: 'relative',
-              width: cardW,
-              height: cardH,
-              borderRadius: 28,
-              overflow: 'hidden',
-              backgroundColor: '#120C08',
-              border: `2.5px solid ${COLORS.saffron}`,
-              boxShadow: `0 32px 95px rgba(0, 0, 0, 0.92), 0 0 ${28 + heroFocus * 28}px rgba(245, 158, 11, 0.42)`,
-              transform: isVertical
-                ? `translateX(${interpolate(heroFocus, [0, 1], [18, 0])}px) scale(${0.96 + goodCardEnter * 0.04 + heroFocus * 0.04})`
-                : `translateX(${interpolate(heroFocus, [0, 1], [-28, -52])}px) rotateY(${interpolate(heroFocus, [0, 1], [-7, -2])}deg) scale(${0.96 + heroFocus * 0.08})`,
-              opacity: interpolate(goodCardEnter, [0, 0.4], [0, 1], {extrapolateRight: 'clamp'}),
-              zIndex: 5,
+              transform: `scale(${interpolate(revealF, [0, Math.max(1, durationInFrames - silenceEnd)], [1.0, 1.07], {
+                extrapolateRight: 'clamp',
+              })})`,
+              transformOrigin: '50% 45%',
             }}
           >
             <OffthreadVideo
               src={staticFile('clips/s05.mp4')}
               muted
-              style={{width: '100%', height: '100%', objectFit: 'cover'}}
-            />
-            <div
               style={{
-                position: 'absolute',
-                inset: 0,
-                background: 'linear-gradient(to top, rgba(8,5,4,0.88) 0%, transparent 52%)',
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                objectPosition: isVertical ? '50% 35%' : '50% 42%',
               }}
             />
-            {/* Top-left bright pill */}
-            <div
-              style={{
-                position: 'absolute',
-                top: 18,
-                left: 18,
-                padding: '7px 16px',
-                borderRadius: 999,
-                backgroundColor: COLORS.saffron,
-                fontFamily: FONTS.mono,
-                fontSize: 15,
-                fontWeight: 800,
-                color: '#190E02',
-                boxShadow: `0 0 22px rgba(245,158,11,0.7)`,
-              }}
-            >
-              HOLOSPECTRA SANCTUARY
-            </div>
+          </AbsoluteFill>
 
-            {/* Top-right live telemetry counter */}
-            <div
-              style={{
-                position: 'absolute',
-                top: 18,
-                right: 18,
-                padding: '7px 14px',
-                borderRadius: 12,
-                backgroundColor: 'rgba(6, 28, 20, 0.88)',
-                border: '1px solid rgba(16, 185, 129, 0.55)',
-                fontFamily: FONTS.mono,
-                fontSize: 14,
-                fontWeight: 700,
-                color: '#6EE7B7',
-                fontVariantNumeric: 'tabular-nums',
-              }}
-            >
-              {`CLOUD SENT: ${cloudKb < 1 ? '0.0 KB' : `${Math.round(cloudKb)} KB`}`}
-            </div>
+          {/* Subtle corner vignette fading upward into clean real footage */}
+          <AbsoluteFill
+            style={{
+              background:
+                'linear-gradient(to top, rgba(4,3,2,0.82) 0%, rgba(4,3,2,0.22) 40%, transparent 68%)',
+              pointerEvents: 'none',
+            }}
+          />
 
-            {/* Bottom callout caption inside hero card */}
+          {/* Boxless Editorial Reveal Credit sitting safely above 2.39:1 letterbox bar */}
+          <div
+            style={{
+              position: 'absolute',
+              left: isVertical ? 56 : 112,
+              right: isVertical ? 56 : 112,
+              bottom: isVertical ? 195 : 158,
+              pointerEvents: 'none',
+            }}
+          >
             <div
               style={{
-                position: 'absolute',
-                bottom: 20,
-                left: 22,
-                right: 22,
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'flex-end',
-                gap: 12,
+                width: ruleW,
+                height: 2,
+                backgroundColor: COLORS.saffronBright,
+                marginBottom: 14,
               }}
-            >
-              <div>
-                <div
-                  style={{
-                    fontFamily: FONTS.display,
-                    fontSize: isVertical ? 34 : 38,
-                    lineHeight: 1.0,
-                    color: COLORS.cream,
-                    letterSpacing: '0.02em',
-                  }}
-                >
-                  ENTIRELY INSIDE TEMPLE WALLS
-                </div>
-                <div
-                  style={{
-                    marginTop: 4,
-                    fontFamily: FONTS.sans,
-                    fontSize: isVertical ? 16 : 17,
-                    color: COLORS.muted,
-                  }}
-                >
-                  Photorealistic Acharya · 100% Air-Gapped Custody
-                </div>
+            />
+            <div style={{overflow: 'hidden'}}>
+              <div
+                style={{
+                  fontFamily: FONTS.serif,
+                  fontStyle: 'italic',
+                  fontWeight: 700,
+                  fontSize: isVertical ? 54 : 66,
+                  lineHeight: 1.05,
+                  color: COLORS.cream,
+                  transform: `translateY(${titleSlide}%)`,
+                  textShadow: '0 4px 20px rgba(0,0,0,0.88)',
+                }}
+              >
+                HoloSpectra Sanctuary
+              </div>
+            </div>
+            <div style={{overflow: 'hidden', marginTop: 8}}>
+              <div
+                style={{
+                  fontFamily: FONTS.mono,
+                  fontSize: isVertical ? 16 : 16,
+                  fontWeight: 700,
+                  letterSpacing: '0.24em',
+                  color: COLORS.saffronBright,
+                  textTransform: 'uppercase',
+                  transform: `translateY(${titleSlide}%)`,
+                  textShadow: '0 2px 12px rgba(0,0,0,0.9)',
+                }}
+              >
+                100% INSIDE TEMPLE WALLS
               </div>
             </div>
           </div>
-        </div>
-      </AbsoluteFill>
-
-      {/* Bottom Beat Callout Selection Pill */}
-      {frame >= 64 && (
-        <div
-          style={{
-            position: 'absolute',
-            bottom: isVertical ? 175 : 54,
-            left: 0,
-            right: 0,
-            display: 'flex',
-            justifyContent: 'center',
-            zIndex: 25,
-          }}
-        >
-          <SelectionCalloutPill
-            enterFrame={64}
-            text="0.0 KB LEAVES THE SHRINE"
-            sublabel="SOVEREIGN EDGE APPLIANCE"
-            accentColor={COLORS.emerald}
-            isVertical={isVertical}
-          />
-        </div>
+        </Sequence>
       )}
     </AbsoluteFill>
   );
